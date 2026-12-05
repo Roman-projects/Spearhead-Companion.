@@ -404,3 +404,5 @@ body { overscroll-behavior:none; }
 .report-timeline-item time{color:#c99b53;font: .63rem Arial,sans-serif}
 .report-disclaimer{margin:14px 0 0;padding-top:11px;border-top:1px solid rgba(185,143,75,.2);color:#827966;font: .66rem/1.5 Arial,sans-serif}
 @media(max-width:760px){.army-body,.report-body{padding:14px 12px calc(27px + env(safe-area-inset-bottom,0px))}.army-view-intro h2,.report-intro h2{font-size:1.15rem}.army-roster-card,.report-section{padding:12px}.report-score-versus strong{font-size:2.15rem}.report-stat{padding:10px 8px}.report-stat>span{font-size:.52rem}.report-stat .report-stat-phase{font-size:.78rem}}
+
+.report-empty-events{padding:20px 8px;text-align:center}.report-empty-events strong{color:#e9dcc3;font:600 .78rem Arial,sans-serif}.report-empty-events p{margin:6px 0 0;color:#938875;font: .68rem/1.45 Arial,sans-serif}
