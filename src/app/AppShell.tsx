@@ -3,12 +3,14 @@ import { BattleBody } from "./sections/BattleBody";
 import { ArmyBody } from "./sections/ArmyBody";
 import { ReportBody } from "./sections/ReportBody";
 import type { BattleEvent, BattleState } from "./battleState";
+import type { BattleSetup } from "./setupCatalog";
 
 interface AppShellProps {
   activeSection: MainSection;
   onSectionChange: (section: MainSection) => void;
   battleState: BattleState;
   onBattleStateChange: (state: BattleState) => void;
+  setup: BattleSetup;
 }
 
 type ArmyStatusTag = { id: string; label: string };
@@ -77,7 +79,8 @@ function ArmyPanel({ side, faction, army, score, isActive, temporaryTags }: {
   );
 }
 
-export function AppShell({ activeSection, onSectionChange, battleState, onBattleStateChange }: AppShellProps) {
+export function AppShell({ activeSection, onSectionChange, battleState, onBattleStateChange, setup }: AppShellProps) {
+  const battle = { name: setup.battlefield, left: { faction: setup.leftArmy.faction.toUpperCase(), army: setup.leftArmy.name, score: battleState.leftScore, isActive: battleState.turn === "own", temporaryTags: [] as ArmyStatusTag[] }, right: { faction: setup.rightArmy.faction.toUpperCase(), army: setup.rightArmy.name, score: battleState.rightScore, isActive: battleState.turn === "opponent", temporaryTags: [] as ArmyStatusTag[] } };
   const recordEvent = (type: string, summary: string, values: Partial<BattleEvent> = {}) => ({
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     type, summary, round: battleState.round, turnNumber: battleState.turnNumber,
@@ -144,7 +147,7 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
             onScoreChange={(side, score) => onBattleStateChange({ ...battleState, [side === "own" ? "leftScore" : "rightScore"]: battleState[side === "own" ? "leftScore" : "rightScore"] + score, events: [...battleState.events, recordEvent("score_added", `${side === "own" ? "Skaven" : "Nighthaunt"} suma ${score} VP`, { side, points: score })] })}
           />
         ) : activeSection === "army" ? (
-          <ArmyBody />
+          <ArmyBody leftArmy={setup.leftArmy} rightArmy={setup.rightArmy} />
         ) : (
           <ReportBody battleState={battleState} />
         )}
