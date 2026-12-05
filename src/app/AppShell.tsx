@@ -15,13 +15,6 @@ interface AppShellProps {
 
 type ArmyStatusTag = { id: string; label: string };
 
-const battle = {
-  name: "Ciudad de Ceniza",
-  round: 2,
-  left: { faction: "SKAVEN", army: "Crixxit’s Kill-Pack", score: 8, isActive: true, temporaryTags: [] as ArmyStatusTag[] },
-  right: { faction: "NIGHTHAUNT", army: "Cursed Shacklehorde", score: 6, isActive: false, temporaryTags: [] as ArmyStatusTag[] },
-};
-
 function TurnTracker({ turnNumber }: { turnNumber: number }) {
   return (
     <div className="turn-tracker" role="group" aria-label={`Battle turn ${turnNumber} of 8`}>
@@ -125,7 +118,7 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
             turn={battleState.turn}
             phase={battleState.phase}
             roundStarter={battleState.roundStarter}
-            onTurnChange={(turn) => onBattleStateChange({ ...battleState, turn, events: [...battleState.events, recordEvent("turn_changed", `Turno de ${turn === "own" ? "Skaven" : "Nighthaunt"}`, { side: turn })] })}
+            onTurnChange={(turn) => onBattleStateChange({ ...battleState, turn, events: [...battleState.events, recordEvent("turn_changed", `Turno de ${turn === "own" ? setup.leftArmy.faction : setup.rightArmy.faction}`, { side: turn })] })}
             leftScore={battleState.leftScore}
             rightScore={battleState.rightScore}
             onPhaseChange={(phase) => onBattleStateChange({ ...battleState, phase, events: [...battleState.events, recordEvent("phase_changed", `Fase: ${phase}`, { phase })] })}
@@ -144,7 +137,7 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
               phase: "hero",
               events: [...battleState.events, recordEvent("round_started", `Comienza la ronda ${battleState.round + 1}`, { round: battleState.round + 1, side: nextStarter, phase: "hero" })],
             })}
-            onScoreChange={(side, score) => onBattleStateChange({ ...battleState, [side === "own" ? "leftScore" : "rightScore"]: battleState[side === "own" ? "leftScore" : "rightScore"] + score, events: [...battleState.events, recordEvent("score_added", `${side === "own" ? "Skaven" : "Nighthaunt"} suma ${score} VP`, { side, points: score })] })}
+            onScoreChange={(side, score) => onBattleStateChange({ ...battleState, [side === "own" ? "leftScore" : "rightScore"]: battleState[side === "own" ? "leftScore" : "rightScore"] + score, events: [...battleState.events, recordEvent("score_added", `${side === "own" ? setup.leftArmy.faction : setup.rightArmy.faction} suma ${score} VP`, { side, points: score })] })}
           />
         ) : activeSection === "army" ? (
           <ArmyBody leftArmy={setup.leftArmy} rightArmy={setup.rightArmy} />
