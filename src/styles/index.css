@@ -412,8 +412,82 @@ body { overscroll-behavior:none; }
 @media (min-width: 1024px) {
   .app-content {
     display: grid;
-    grid-template-columns: 20% 60% 20%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
     align-content: start;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .app-content > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .battle-body {
+    scrollbar-width: none;
+  }
+
+  .battle-body::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  /* Compact fixed scoreboard on desktop, preserving its information. */
+  .battle-scoreboard {
+    min-height: 96px;
+    margin: 8px 14px 8px;
+  }
+
+  .army-banner {
+    min-height: 92px;
+    padding: 8px 16px 6px;
+  }
+
+  .faction-name {
+    gap: 6px;
+    margin-bottom: 3px;
+    padding-bottom: 3px;
+    font-size: clamp(.62rem, .9vw, .82rem);
+  }
+
+  .army-heading h3 {
+    font-size: clamp(.82rem, 1.35vw, 1.2rem);
+    line-height: 1.05;
+  }
+
+  .army-status-tags {
+    margin-top: 3px;
+  }
+
+  .army-status-tag {
+    min-height: 15px;
+    padding: 1px 5px;
+    font-size: .52rem;
+  }
+
+  .army-score {
+    bottom: 5px;
+    min-width: 30px;
+    padding: 0 5px;
+    font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+  }
+
+  .round-spear {
+    width: clamp(38px, 4vw, 52px);
+    height: 108%;
+  }
+
+  .round-medallion {
+    width: clamp(38px, 4vw, 52px);
+    border-width: 3px;
+  }
+
+  .round-caption {
+    font-size: .38rem;
+  }
+
+  .round-medallion strong {
+    font-size: clamp(1.2rem, 2vw, 1.7rem);
   }
 
   .app-content > * {
