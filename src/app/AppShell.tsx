@@ -2,7 +2,7 @@ import { MAIN_SECTIONS, type MainSection } from "./navigation";
 import { BattleBody } from "./sections/BattleBody";
 import { ArmyBody } from "./sections/ArmyBody";
 import { ReportBody } from "./sections/ReportBody";
-import type { BattleState } from "./battleState";
+import type { BattleEvent, BattleState } from "./battleState";
 
 interface AppShellProps {
   activeSection: MainSection;
@@ -78,6 +78,11 @@ function ArmyPanel({ side, faction, army, score, isActive, temporaryTags }: {
 }
 
 export function AppShell({ activeSection, onSectionChange, battleState, onBattleStateChange }: AppShellProps) {
+  const recordEvent = (type: string, summary: string, values: Partial<BattleEvent> = {}) => ({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    type, summary, round: battleState.round, turnNumber: battleState.turnNumber,
+    side: battleState.turn, phase: battleState.phase, createdAt: new Date().toISOString(), ...values,
+  });
   return (
     <main className="app-root">
       <div className="app-backdrop" aria-hidden="true" />
@@ -117,11 +122,11 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
             turn={battleState.turn}
             phase={battleState.phase}
             roundStarter={battleState.roundStarter}
-            onTurnChange={(turn) => onBattleStateChange({ ...battleState, turn })}
+            onTurnChange={(turn) => onBattleStateChange({ ...battleState, turn, events: [...battleState.events, recordEvent("turn_changed", `Turno de ${turn === "own" ? "Skaven" : "Nighthaunt"}`, { side: turn })] })}
             leftScore={battleState.leftScore}
             rightScore={battleState.rightScore}
-            onPhaseChange={(phase) => onBattleStateChange({ ...battleState, phase })}
-            onTurnEnd={(turnNumber, turn, phase) => onBattleStateChange({ ...battleState, turnNumber, turn, phase, ...(phase === "end" && battleState.leftScore !== battleState.rightScore ? { underdog: battleState.leftScore < battleState.rightScore ? "own" : "opponent" } : {}) })}
+            onPhaseChange={(phase) => onBattleStateChange({ ...battleState, phase, events: [...battleState.events, recordEvent("phase_changed", `Fase: ${phase}`, { phase })] })}
+            onTurnEnd={(turnNumber, turn, phase) => onBattleStateChange({ ...battleState, turnNumber, turn, phase, events: [...battleState.events, recordEvent("turn_ended", `Turno ${battleState.turnNumber} finalizado`, { turnNumber, side: turn, phase })], ...(phase === "end" && battleState.leftScore !== battleState.rightScore ? { underdog: battleState.leftScore < battleState.rightScore ? "own" : "opponent" } : {}) })}
             onCompleteRound={(nextStarter, result) => onBattleStateChange({
               ...battleState,
               round: battleState.round + 1,
@@ -134,8 +139,9 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
               tacticsDrawBlocked: result.tacticsDrawBlocked,
               tacticsCardsRecovered: result.tacticsCardsRecovered,
               phase: "hero",
+              events: [...battleState.events, recordEvent("round_started", `Comienza la ronda ${battleState.round + 1}`, { round: battleState.round + 1, side: nextStarter, phase: "hero" })],
             })}
-            onScoreChange={(side, score) => onBattleStateChange({ ...battleState, [side === "own" ? "leftScore" : "rightScore"]: battleState[side === "own" ? "leftScore" : "rightScore"] + score })}
+            onScoreChange={(side, score) => onBattleStateChange({ ...battleState, [side === "own" ? "leftScore" : "rightScore"]: battleState[side === "own" ? "leftScore" : "rightScore"] + score, events: [...battleState.events, recordEvent("score_added", `${side === "own" ? "Skaven" : "Nighthaunt"} suma ${score} VP`, { side, points: score })] })}
           />
         ) : activeSection === "army" ? (
           <ArmyBody />
