@@ -493,7 +493,8 @@ body { overscroll-behavior:none; }
   .app-content > * {
     grid-column: 2;
     min-width: 0;
-    width: 100%;
+    max-width: 100%;
+    width: auto;
   }
 
   .app-content::before,
