@@ -1,6 +1,18 @@
 export type PhaseId = "hero" | "movement" | "shooting" | "charge" | "combat" | "end";
 export type TurnSide = "own" | "opponent";
 
+export interface BattleEvent {
+  id: string;
+  type: string;
+  summary: string;
+  round: number;
+  turnNumber: number;
+  side: TurnSide | null;
+  phase: PhaseId;
+  points?: number;
+  createdAt: string;
+}
+
 export interface BattleState {
   round: number;
   turnNumber: number;
@@ -15,6 +27,7 @@ export interface BattleState {
   tacticsDrawBlocked: boolean;
   tacticsCardsRecovered: number;
   phase: PhaseId;
+  events: BattleEvent[];
 }
 
 export const PHASES: { id: PhaseId; label: string }[] = [
