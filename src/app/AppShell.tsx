@@ -1,6 +1,7 @@
 import { MAIN_SECTIONS, type MainSection } from "./navigation";
 import { BattleBody } from "./sections/BattleBody";
-import { TrackingBody } from "./sections/TrackingBody";
+import { ArmyBody } from "./sections/ArmyBody";
+import { ReportBody } from "./sections/ReportBody";
 import type { BattleState } from "./battleState";
 
 interface AppShellProps {
@@ -136,16 +137,10 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
             })}
             onScoreChange={(side, score) => onBattleStateChange({ ...battleState, [side === "own" ? "leftScore" : "rightScore"]: battleState[side === "own" ? "leftScore" : "rightScore"] + score })}
           />
-        ) : activeSection === "tracking" ? (
-          <TrackingBody
-            battleState={battleState}
-            onChange={(updates) => onBattleStateChange({ ...battleState, ...updates })}
-          />
+        ) : activeSection === "army" ? (
+          <ArmyBody />
         ) : (
-          <section className="section-placeholder" aria-live="polite">
-            <h2>Army</h2>
-            <p>Section content will be built here.</p>
-          </section>
+          <ReportBody battleState={battleState} />
         )}
       </div>
     </main>
