@@ -330,3 +330,79 @@ body { overscroll-behavior:none; }
 .battle-score-toggle { width:100%; min-height:44px; display:flex; align-items:center; justify-content:space-between; padding:8px 11px; border:1px solid rgba(194,151,79,.7); border-radius:5px; color:#ffe7b4; background:linear-gradient(145deg,rgba(75,53,27,.85),rgba(31,25,18,.95)); font:700 .82rem Arial,sans-serif; text-align:left; }
 .battle-score-toggle span { color:#e8c477; font-size:1.1rem; }
 .battle-scoring > .battle-eyebrow { margin-top:14px; }
+
+
+/* Demo foundation: army roster and live battle report */
+.army-body,.report-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px 22px calc(34px + env(safe-area-inset-bottom,0px));background:rgba(12,11,10,.84);border-top:1px solid rgba(185,143,75,.45);overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(190,145,70,.62) rgba(18,16,14,.55)}
+.army-view-intro,.report-intro{margin-bottom:18px}
+.army-view-intro h2,.report-intro h2{margin:0 0 6px;color:#f0dfbd;font-size:1.3rem;font-weight:600}
+.army-view-intro>p:last-child,.report-intro>p:last-child{margin:0;color:#b8ad9b;font: .8rem/1.45 Arial,sans-serif}
+.report-eyebrow{margin:0 0 5px;color:#c99b53;font:700 .66rem Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.army-side-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.army-side-switch button{min-width:0;display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid rgba(161,130,83,.48);border-radius:6px;color:#c9bda8;background:rgba(27,25,22,.92);text-align:left}
+.army-side-switch button.is-selected{color:#ffe7b4;border-color:#d6a64d;background:linear-gradient(145deg,rgba(107,72,29,.88),rgba(48,34,19,.96));box-shadow:inset 0 0 12px rgba(245,179,67,.12)}
+.army-side-switch button span{font:700 .63rem Arial,sans-serif;letter-spacing:.1em}
+.army-side-switch button strong{font:600 .8rem Georgia,serif;overflow-wrap:anywhere}
+.army-roster-card{padding:15px;border:1px solid rgba(198,151,74,.55);border-radius:7px;background:linear-gradient(145deg,rgba(39,31,24,.96),rgba(17,17,16,.98))}
+.army-roster-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:13px;border-bottom:1px solid rgba(185,143,75,.3)}
+.army-roster-heading h3{margin:0;color:#f0dfbd;font-size:1.15rem;font-weight:600}
+.army-format-tag{flex:0 0 auto;padding:5px 8px;border:1px solid rgba(214,166,77,.45);border-radius:4px;color:#e7c985;font:700 .62rem Arial,sans-serif;text-transform:uppercase}
+.army-roster-summary{display:flex;justify-content:space-between;gap:10px;padding:12px 0;color:#f1dfbd;font: .75rem Arial,sans-serif}
+.army-roster-summary span{color:#938875}
+.army-unit-row{display:flex;align-items:center;gap:11px;min-height:59px;padding:9px 2px;border-top:1px solid rgba(185,143,75,.2)}
+.army-unit-index{color:#bd9655;font: .78rem Georgia,serif}
+.army-unit-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:4px}
+.army-unit-copy strong{color:#e9dcc3;font:600 .82rem Arial,sans-serif}
+.army-unit-copy span,.army-unit-count{color:#a99d88;font: .68rem Arial,sans-serif}
+.army-unit-count{flex:0 0 auto;text-align:right}
+.army-weapon-section{margin-top:12px;padding-top:12px;border-top:1px solid rgba(185,143,75,.3)}
+.army-weapon-section h4{margin:0 0 9px;color:#d7b36e;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase}
+.army-weapon-chips{display:flex;flex-wrap:wrap;gap:6px}
+.army-weapon-chips span{padding:6px 8px;border:1px solid rgba(161,130,83,.35);border-radius:4px;color:#c9bda8;background:rgba(0,0,0,.2);font: .68rem Arial,sans-serif}
+.army-empty-state{display:flex;flex-direction:column;align-items:center;gap:9px;padding:35px 15px;text-align:center}
+.army-empty-state>span{color:#c99b53;font-size:2rem}
+.army-empty-state strong{color:#f0dfbd;font-size:.95rem}
+.army-empty-state p,.army-demo-note{margin:0;color:#a99d88;font: .74rem/1.5 Arial,sans-serif}
+.army-demo-note{margin-top:12px;color:#827966;font-size:.67rem}
+.report-score-card{padding:16px;border:1px solid rgba(198,151,74,.62);border-radius:7px;background:linear-gradient(145deg,rgba(48,36,25,.92),rgba(20,19,17,.98))}
+.report-score-topline,.report-score-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c99b53;font:700 .64rem Arial,sans-serif;letter-spacing:.08em}
+.report-score-versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:20px 0 17px}
+.report-score-versus>div{display:flex;flex-direction:column;gap:4px}
+.report-score-versus>div:last-child{text-align:right}
+.report-faction{color:#c99b53;font:700 .62rem Arial,sans-serif;letter-spacing:.1em}
+.report-score-versus strong{color:#f6e5c1;font:700 2.5rem Georgia,serif;line-height:1}
+.report-score-versus>div>span:last-child{color:#b8ad9b;font: .67rem Arial,sans-serif}
+.report-versus{color:#796c57;font:700 .7rem Georgia,serif}
+.report-score-track{display:flex;gap:3px;height:7px;overflow:hidden;border-radius:8px;background:#33291d}
+.report-score-track span:first-child{background:linear-gradient(90deg,#b8873c,#e2c17c)}
+.report-score-track span:last-child{background:linear-gradient(90deg,#64758b,#9caec1)}
+.report-score-legend{margin-top:10px;color:#a99d88;font-size:.6rem;letter-spacing:0}
+.report-score-legend>span{display:flex;align-items:center;gap:5px}
+.report-dot{width:7px;height:7px;border-radius:50%}
+.report-dot--left{background:#d6a64d}.report-dot--right{background:#8297ae}
+.report-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 0}
+.report-stat{min-width:0;display:flex;flex-direction:column;gap:5px;padding:12px 10px;border:1px solid rgba(161,130,83,.38);border-radius:6px;background:rgba(27,25,22,.92)}
+.report-stat>span{color:#c99b53;font:700 .57rem Arial,sans-serif;letter-spacing:.07em}
+.report-stat strong{color:#f0dfbd;font:700 1.45rem Georgia,serif;overflow-wrap:anywhere}
+.report-stat small{color:#938875;font: .62rem Arial,sans-serif}
+.report-stat .report-stat-phase{font-size:.92rem}
+.report-section{margin-top:12px;padding:15px;border:1px solid rgba(161,130,83,.38);border-radius:7px;background:rgba(27,25,22,.92)}
+.report-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.report-section-heading h3{margin:0;color:#f0dfbd;font-size:1rem;font-weight:600}
+.report-leader-tag{padding:6px 8px;border:1px solid rgba(214,166,77,.4);border-radius:4px;color:#f0d59d;font:700 .62rem Arial,sans-serif}
+.report-status-copy{margin:0 0 10px;color:#b8ad9b;font: .77rem/1.45 Arial,sans-serif}
+.report-comparison-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(185,143,75,.2);color:#a99d88;font: .72rem Arial,sans-serif}
+.report-comparison-row strong{color:#e9dcc3;text-align:right}
+.report-live-indicator{color:#9dbb83;font:700 .63rem Arial,sans-serif;letter-spacing:.08em}
+.report-timeline{position:relative;margin-top:13px}
+.report-timeline:before{position:absolute;top:8px;bottom:10px;left:5px;width:1px;background:rgba(198,151,74,.38);content:""}
+.report-timeline-item{position:relative;display:grid;grid-template-columns:14px 1fr auto;gap:9px;padding:0 0 17px}
+.report-timeline-item:last-child{padding-bottom:0}
+.report-timeline-marker{z-index:1;width:11px;height:11px;margin-top:3px;border:2px solid #c99b53;border-radius:50%;background:#211c16}
+.report-timeline-item strong{color:#e9dcc3;font:600 .76rem Arial,sans-serif}
+.report-timeline-item p{margin:4px 0 0;color:#938875;font: .68rem/1.4 Arial,sans-serif}
+.report-timeline-item time{color:#c99b53;font: .63rem Arial,sans-serif}
+.report-disclaimer{margin:14px 0 0;padding-top:11px;border-top:1px solid rgba(185,143,75,.2);color:#827966;font: .66rem/1.5 Arial,sans-serif}
+@media(max-width:760px){.army-body,.report-body{padding:14px 12px calc(27px + env(safe-area-inset-bottom,0px))}.army-view-intro h2,.report-intro h2{font-size:1.15rem}.army-roster-card,.report-section{padding:12px}.report-score-versus strong{font-size:2.15rem}.report-stat{padding:10px 8px}.report-stat>span{font-size:.52rem}.report-stat .report-stat-phase{font-size:.78rem}}
+
+.report-empty-events{padding:20px 8px;text-align:center}.report-empty-events strong{color:#e9dcc3;font:600 .78rem Arial,sans-serif}.report-empty-events p{margin:6px 0 0;color:#938875;font: .68rem/1.45 Arial,sans-serif}

@@ -6,5 +6,5 @@ export const MAIN_SECTIONS: ReadonlyArray<{
 }> = [
   { id: "battle", label: "Battle" },
   { id: "army", label: "Army" },
-  { id: "tracking", label: "Tracking" },
+  { id: "tracking", label: "Report" },
 ];
