@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { REALMS, SPEARHEAD_CATALOG, type BattleSetup, type PlayerSide, type SpearheadOption } from "./setupCatalog";
+import { REALMS, SPEARHEAD_CATALOG, type BattleSetup, type PlayerSide } from "./setupCatalog";
 
 interface SetupScreenProps {
   onStart: (setup: BattleSetup) => void;
