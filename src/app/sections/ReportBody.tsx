@@ -48,11 +48,9 @@ export function ReportBody({ battleState }: ReportBodyProps) {
       <section className="report-section">
         <div className="report-section-heading"><div><p className="report-eyebrow">BATTLE JOURNAL</p><h3>Live match snapshot</h3></div><span className="report-live-indicator">● LIVE</span></div>
         <div className="report-timeline">
-          <div className="report-timeline-item"><span className="report-timeline-marker" /><div><strong>Current phase</strong><p>{phase} phase · {battleState.turn === "own" ? "Skaven" : "Nighthaunt"} turn</p></div><time>Now</time></div>
-          <div className="report-timeline-item"><span className="report-timeline-marker" /><div><strong>Round {battleState.round}</strong><p>Round currently in progress</p></div><time>Active</time></div>
-          <div className="report-timeline-item"><span className="report-timeline-marker" /><div><strong>Match started</strong><p>Battle state loaded in this demo session</p></div><time>Start</time></div>
+          {battleState.events.length ? [...battleState.events].slice(-12).reverse().map((event) => <div className="report-timeline-item" key={event.id}><span className="report-timeline-marker" /><div><strong>{event.summary}</strong><p>Ronda {event.round} · Turno {event.turnNumber} · {event.phase}</p></div><time>{new Date(event.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>) : <div className="report-empty-events"><strong>La partida está lista para comenzar</strong><p>Los cambios de fase, turnos y puntuación aparecerán aquí a medida que jueguen.</p></div>}
         </div>
-        <p className="report-disclaimer">Este informe es una vista en vivo del estado actual. La cronología histórica detallada, los eventos por unidad y la exportación del informe se habilitarán al incorporar el registro persistente de eventos.</p>
+        <p className="report-disclaimer">Los eventos y el marcador se guardan localmente en este dispositivo en esta versión de demostración. La sincronización entre cuentas y dispositivos llegará con el backend.</p>
       </section>
     </section>
   );
