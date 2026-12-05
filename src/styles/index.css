@@ -518,3 +518,48 @@ body { overscroll-behavior:none; }
     box-shadow: inset 12px 0 24px rgba(0, 0, 0, .18);
   }
 }
+
+
+/* Pre-battle setup screen */
+.setup-root{position:relative;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:30px 18px 48px;background:#171411;color:#f5e8c9;isolation:isolate}
+.setup-backdrop{position:fixed;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(12,11,10,.82),rgba(12,10,8,.94)),url('/images/city-of-ash-background.webp') center/cover no-repeat,#211b16}
+.setup-panel{width:min(100%,1080px);padding:26px;border:1px solid rgba(190,145,70,.52);border-radius:10px;background:linear-gradient(145deg,rgba(20,18,15,.97),rgba(10,10,9,.97));box-shadow:0 18px 70px #0009}
+.setup-brand{display:flex;align-items:center;gap:15px;padding-bottom:18px;border-bottom:1px solid rgba(190,145,70,.55)}
+.setup-emblem{width:54px;height:54px;display:grid;place-items:center;border:1px solid #b98a3e;border-radius:50%;color:#e2b65f;font-size:34px}
+.setup-brand h1{margin:0;color:#e8cb8e;font-size:clamp(1.15rem,3vw,2rem);letter-spacing:.07em;text-transform:uppercase}
+.setup-brand p{margin:4px 0 0;color:#bca77d;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase}
+.setup-title{text-align:center;padding:25px 0 22px}
+.setup-title p,.setup-player-kicker{margin:0 0 7px;color:#c99b53;font:700 .65rem Arial,sans-serif;letter-spacing:.18em}
+.setup-title h2{margin:0;color:#f0dfbd;font-size:clamp(1.45rem,3vw,2rem)}
+.setup-title>span{display:block;margin-top:7px;color:#a99d88;font: .78rem Arial,sans-serif}
+.setup-armies{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:stretch;gap:12px}
+.setup-player{min-width:0;padding:18px;border:1px solid rgba(185,143,75,.45);border-radius:7px;background:linear-gradient(145deg,rgba(48,31,22,.65),rgba(20,19,17,.86))}
+.setup-player--right{background:linear-gradient(145deg,rgba(29,34,38,.7),rgba(17,17,16,.9))}
+.setup-player h2{margin:0 0 16px;color:#f0dfbd;font-size:1.1rem}
+.setup-player label,.setup-battlefield label{display:block;margin:0 0 7px;color:#c9bda8;font:700 .68rem Arial,sans-serif}
+.setup-player select,.setup-battlefield select{width:100%;min-width:0;min-height:43px;padding:9px 32px 9px 10px;border:1px solid rgba(194,151,79,.65);border-radius:5px;color:#f1dfbd;background:#211c16;font: .76rem Arial,sans-serif}
+.setup-versus{align-self:center;display:grid;place-items:center;color:#c99b53;font:700 .78rem Georgia,serif;letter-spacing:.12em}
+.setup-selected-army{display:flex;flex-direction:column;gap:4px;margin-top:13px;padding:11px;border-left:2px solid #c99b53;background:rgba(0,0,0,.18)}
+.setup-selected-army span{color:#c99b53;font:700 .61rem Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.setup-selected-army strong{color:#f0dfbd;font-size:.9rem}
+.setup-selected-army a{margin-top:3px;color:#bda16b;font: .66rem Arial,sans-serif;text-decoration:none}
+.setup-hint{margin:12px 0 0;color:#817866;font: .7rem Arial,sans-serif}
+.setup-error{margin:9px 0 0;color:#e6a18b;font: .72rem Arial,sans-serif}
+.setup-field-section{margin-top:23px;padding-top:18px;border-top:1px solid rgba(185,143,75,.3)}
+.setup-field-section h3{margin:0 0 11px;color:#e5c989;font-size:1rem}
+.setup-realm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.setup-realm-grid button,.setup-choice-buttons button{min-width:0;min-height:57px;padding:9px 7px;border:1px solid rgba(161,130,83,.48);border-radius:5px;color:#c9bda8;background:rgba(27,25,22,.92);text-align:center}
+.setup-realm-grid button strong{display:block;color:#e9dcc3;font-size:.83rem}
+.setup-realm-grid button span{display:block;margin-top:4px;color:#938875;font: .61rem Arial,sans-serif}
+.setup-realm-grid button.is-selected,.setup-choice-buttons button.is-selected{color:#ffe7b4;border-color:#d6a64d;background:linear-gradient(145deg,rgba(107,72,29,.88),rgba(48,34,19,.96));box-shadow:inset 0 0 12px rgba(245,179,67,.12)}
+.setup-battlefield{max-width:520px;margin-top:15px}
+.setup-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.setup-choice-grid h3{margin-bottom:5px}
+.setup-choice-grid p{margin:0 0 11px;color:#938875;font: .68rem Arial,sans-serif}
+.setup-choice-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setup-choice-buttons button{min-height:42px;font:700 .72rem Arial,sans-serif}
+.setup-start-button{width:100%;min-height:52px;margin-top:25px;border:1px solid #d6a64d;border-radius:5px;color:#fff0c9;background:linear-gradient(145deg,#795326,#382717);font:700 .82rem Arial,sans-serif;letter-spacing:.1em}
+.setup-start-button:disabled{opacity:.35;cursor:not-allowed}
+.setup-footnote,.setup-catalog-note{margin:10px 0 0;color:#938875;font: .66rem/1.45 Arial,sans-serif;text-align:center}
+.setup-catalog-note{color:#766d5d;font-size:.61rem}
+@media(max-width:760px){.setup-root{padding:12px 10px 28px}.setup-panel{padding:15px}.setup-armies{grid-template-columns:1fr;gap:9px}.setup-versus{height:20px}.setup-player{padding:14px}.setup-realm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-choice-grid{grid-template-columns:1fr;gap:15px}.setup-title{padding:20px 0}.setup-brand h1{font-size:1.05rem}}
