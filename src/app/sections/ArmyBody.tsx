@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { SpearheadOption } from "../setupCatalog";
 
 type ArmySide = "own" | "opponent";
 
@@ -24,9 +25,11 @@ const armies = {
   },
 };
 
-export function ArmyBody() {
+export function ArmyBody({ leftArmy, rightArmy }: { leftArmy: SpearheadOption; rightArmy: SpearheadOption }) {
   const [side, setSide] = useState<ArmySide>("own");
-  const army = armies[side];
+  const selected = side === "own" ? leftArmy : rightArmy;
+  const demo = armies[side];
+  const army = { ...demo, faction: selected.faction.toUpperCase(), name: selected.name, units: selected.id === "skaven-crixxit" && side === "own" ? demo.units : [], weapons: selected.id === "skaven-crixxit" && side === "own" ? demo.weapons : [] };
 
   return (
     <section className="army-body">
@@ -38,10 +41,10 @@ export function ArmyBody() {
 
       <div className="army-side-switch" role="group" aria-label="Select army">
         <button type="button" className={side === "own" ? "is-selected" : ""} aria-pressed={side === "own"} onClick={() => setSide("own")}>
-          <span>SKAVEN</span><strong>Crixxit’s Kill-Pack</strong>
+          <span>{leftArmy.faction.toUpperCase()}</span><strong>{leftArmy.name}</strong>
         </button>
         <button type="button" className={side === "opponent" ? "is-selected" : ""} aria-pressed={side === "opponent"} onClick={() => setSide("opponent")}>
-          <span>NIGHTHAUNT</span><strong>Cursed Shacklehorde</strong>
+          <span>{rightArmy.faction.toUpperCase()}</span><strong>{rightArmy.name}</strong>
         </button>
       </div>
 
@@ -75,7 +78,7 @@ export function ArmyBody() {
           </div>
         )}
       </article>
-      <p className="army-demo-note">Los datos visibles son material de demostración. La carga de catálogos oficiales se conectará mediante fuentes y permisos autorizados.</p>
+      <p className="army-demo-note">La composición detallada se habilitará cuando el perfil oficial de este Spearhead esté incorporado y verificado.</p>
     </section>
   );
 }
