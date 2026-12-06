@@ -563,3 +563,23 @@ body { overscroll-behavior:none; }
 .setup-footnote,.setup-catalog-note{margin:10px 0 0;color:#938875;font: .66rem/1.45 Arial,sans-serif;text-align:center}
 .setup-catalog-note{color:#766d5d;font-size:.61rem}
 @media(max-width:760px){.setup-root{padding:12px 10px 28px}.setup-panel{padding:15px}.setup-armies{grid-template-columns:1fr;gap:9px}.setup-versus{height:20px}.setup-player{padding:14px}.setup-realm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-choice-grid{grid-template-columns:1fr;gap:15px}.setup-title{padding:20px 0}.setup-brand h1{font-size:1.05rem}}
+
+
+/* Scroll support for the full-height pre-battle flow on desktop and mobile */
+html, body, #root { min-height:100%; height:auto; overflow-x:hidden; }
+body { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.setup-root { min-height:100vh; min-height:100dvh; height:auto; width:100%; overflow:visible; align-items:flex-start; }
+.setup-panel { flex:0 0 auto; margin-bottom:env(safe-area-inset-bottom, 0px); }
+.setup-section-hint { margin:-4px 0 12px; color:#938875; font: .7rem Arial,sans-serif; }
+.setup-pack-grid,.setup-location-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.setup-pack-grid button,.setup-location-grid button { min-width:0; min-height:58px; padding:10px; border:1px solid rgba(161,130,83,.48); border-radius:5px; color:#c9bda8; background:rgba(27,25,22,.92); text-align:center; }
+.setup-pack-grid button strong { display:block; color:#e9dcc3; font-size:.82rem; }
+.setup-pack-grid button span { display:block; margin-top:5px; color:#938875; font: .61rem Arial,sans-serif; }
+.setup-location-grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:9px; }
+.setup-location-grid button { min-height:44px; font:700 .75rem Arial,sans-serif; }
+.setup-pack-grid button.is-selected,.setup-location-grid button.is-selected { color:#ffe7b4; border-color:#d6a64d; background:linear-gradient(145deg,rgba(107,72,29,.88),rgba(48,34,19,.96)); box-shadow:inset 0 0 12px rgba(245,179,67,.12); }
+@media(max-width:760px) {
+ .setup-root { padding:12px 10px 30px; }
+ .setup-panel { margin-bottom:10px; }
+ .setup-pack-grid { grid-template-columns:1fr; }
+}
