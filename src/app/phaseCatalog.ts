@@ -228,6 +228,26 @@ export const PHASE_ABILITIES: PhaseAbility[] = [
     restrictions: ["Available only if selected as the General Enhancement."],
     keywords: ["Once Per Battle"], abilityType: "active", sourceSection: "enhancement", selectionGroup: "cursed-general-enhancement", selectableOption: true, sourceUrl: CURSED_SHACKLEHORDE,
   },
+  {
+    id: "crixxit-shadowy-killers", armyId: "skaven-crixxit", unit: "Deathmaster",
+    name: "Shadowy Killers", phase: "combat", timing: "Passive",
+    frequency: "Always active", user: "Deathmaster",
+    target: "Attacks that target this unit",
+    declaration: "No declaration. Apply when an attack targets this unit.",
+    effect: "If the unmodified hit roll for an attack that targets this unit is 1–4, the attack fails and the attack sequence ends.",
+    duration: "Always active.",
+    restrictions: [], keywords: ["Passive"], abilityType: "passive", sourceSection: "warscroll", sourceUrl: CITY_OF_ASH,
+  },
+  {
+    id: "cursed-ethereal", armyId: "nighthaunt-cursed", unit: "All friendly Nighthaunt units",
+    name: "Ethereal", phase: "combat", timing: "Passive",
+    frequency: "Always active", user: "Friendly Nighthaunt units",
+    target: "Save rolls for friendly units",
+    declaration: "No declaration. Apply when a modifier would negatively modify a friendly unit's save roll.",
+    effect: "Ignore negative modifiers to save rolls for friendly units.",
+    duration: "Always active.",
+    restrictions: [], keywords: ["Passive"], abilityType: "passive", sourceSection: "battle-trait", sourceUrl: CURSED_SHACKLEHORDE,
+  },
 ];
 
 export const WEAPON_PROFILES: WeaponProfile[] = [
