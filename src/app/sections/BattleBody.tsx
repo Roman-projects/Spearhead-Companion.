@@ -1,7 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { PHASES, type PhaseId, type TurnSide } from "../battleState";
 
-type ViewMode = "reduced" | "complete";
 type LayoutPreset = "closed" | "tactical" | "complete";
 type ContentBlock = { heading: string; items: string[] };
 type ScoreDraft = { objectives: number; tactics: number; twist: number };
@@ -90,33 +89,19 @@ function BookIcon({ preset }: { preset: LayoutPreset }) {
   }
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.5 4.5 3 5.5v13c3.5-1 6.5-.7 9 1 2.5-1.7 5.5-2 9-1v-13c-3.5-1-6.5-.7-9 1Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M6 9h3M6 12h3M6 15h3M15 9h3M15 12h3M15 15h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>;
 }
-function EyeIcon({ open }: { open: boolean }) {
-  return open ? (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.4-6 9.8-6 9.8 6 9.8 6-3.4 6-9.8 6-9.8-6-9.8-6Z" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
-  ) : (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.4 0 9.8 6 9.8 6a16 16 0 0 1-3.1 3.7M6.2 6.3C3.6 8 2.2 12 2.2 12s3.4 6 9.8 6c1.3 0 2.5-.3 3.5-.7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  );
-}
 
-function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, mode, layoutPreset, battleRound, roundStarter, leftScore, rightScore, usedActions, setUsedActions, onScore, onFinishTurn, onCompleteRound }: {
-  phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; turnNumber: number; mode: ViewMode; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
+function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layoutPreset, battleRound, roundStarter, leftScore, rightScore, usedActions, setUsedActions, onScore, onFinishTurn, onCompleteRound }: {
+  phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; turnNumber: number; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
 }) {
   const previousSecond: TurnSide = roundStarter === "own" ? "opponent" : "own";
   const data = phaseContent[phase];
   const viewingActiveArmy = viewedArmy === turn;
   const viewedRole = viewingActiveArmy ? "attacker" : "defender";
   const armyLists = {
-    own: {
-      attacker: { reduced: data.own, complete: data.fullOwn },
-      defender: { reduced: data.opponent, complete: data.fullOpponent },
-    },
-    opponent: {
-      attacker: { reduced: [] as ContentBlock[], complete: [] as ContentBlock[] },
-      defender: { reduced: [] as ContentBlock[], complete: [] as ContentBlock[] },
-    },
+    own: { attacker: data.fullOwn, defender: data.fullOpponent },
+    opponent: { attacker: [] as ContentBlock[], defender: [] as ContentBlock[] },
   };
-  const selectedList = armyLists[viewedArmy][viewedRole];
-  const blocks = mode === "complete" ? selectedList.complete : selectedList.reduced;
+  const blocks = armyLists[viewedArmy][viewedRole];
   const visibleBlocks = blocks.filter((block) => block.items.length > 0)
     .filter((block) => block.heading !== "Reinforcement" || battleRound >= 3);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -151,15 +136,15 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, mode,
     const sectionState: Record<string, boolean> = {};
     const itemState: Record<string, boolean> = {};
     visibleBlocks.forEach((block, blockIndex) => {
-      sectionState[`${phase}-${block.heading}-${blockIndex}`] = layoutPreset !== "complete" && blockIndex > 0;
+      sectionState[`${phase}-${block.heading}-${blockIndex}`] = layoutPreset === "info";
       block.items.forEach((item) => {
         const cleanItem = item.replace(" (unavailable)", "");
-        itemState[`${phase}-${cleanItem}`] = layoutPreset !== "closed";
+        itemState[`${viewedArmy}-${viewedRole}-${phase}-${cleanItem}`] = layoutPreset !== "sections";
       });
     });
     setCollapsed(sectionState);
     setExpandedItems(itemState);
-  }, [phase, turn, mode, layoutPreset]);
+  }, [phase, turn, viewedArmy, viewedRole, layoutPreset]);
 
   const updateDraft = (key: keyof ScoreDraft, delta: number, max: number) => {
     setDraft((value) => ({ ...value, [key]: Math.max(0, Math.min(max, value[key] + delta)) }));
@@ -303,8 +288,7 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
   onCompleteRound: (nextStarter: TurnSide, result: RoundSetupResult) => void;
 }){
   const [viewedPhase, setViewedPhase] = useState<PhaseId>(phase);
-  const [mode, setMode] = useState<ViewMode>("complete");
-  const [layoutPreset, setLayoutPreset] = useState<LayoutPreset>("closed");
+  const [layoutPreset, setLayoutPreset] = useState<LayoutPreset>("complete");
   const [turnMenuOpen, setTurnMenuOpen] = useState(false);
   const [viewedArmy, setViewedArmy] = useState<TurnSide>(turn);
   const [usedActions, setUsedActions] = useState<Record<string, boolean>>({});
@@ -369,8 +353,7 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
             <button type="button" role="option" aria-selected={viewedArmy === "opponent"} onClick={() => { setViewedArmy("opponent"); setTurnMenuOpen(false); }}>{turn === "opponent" ? "Cursed Shacklehorde · Attacker" : "Cursed Shacklehorde · Defender"}</button>
           </div>}
         </div>
-        <button type="button" className="battle-view-toggle battle-book-toggle" aria-label={`Vista ${layoutPreset}. Cambiar a ${layoutPreset === "closed" ? "táctica" : layoutPreset === "tactical" ? "completa" : "cerrada"}`} title={`Vista ${layoutPreset}`} aria-pressed={layoutPreset !== "closed"} onClick={() => setLayoutPreset((value) => value === "closed" ? "tactical" : value === "tactical" ? "complete" : "closed")}><BookIcon preset={layoutPreset} /></button>
-        <button type="button" className="battle-view-toggle" aria-label={mode === "reduced" ? "Reduced view. Switch to complete view" : "Complete view. Switch to reduced view"} aria-pressed={mode === "complete"} onClick={() => setMode((value) => value === "reduced" ? "complete" : "reduced")}><EyeIcon open={mode === "complete"} /></button>
+        <button type="button" className="battle-view-toggle battle-book-toggle" aria-label={`Modo de visualización: ${layoutPreset === "complete" ? "todo desplegado" : layoutPreset === "tactical" ? "secciones abiertas, información contraída" : "secciones contraídas, información abierta"}. Cambiar modo`} title={layoutPreset === "complete" ? "Todo desplegado" : layoutPreset === "tactical" ? "Secciones abiertas, información contraída" : "Secciones contraídas, información abierta"} aria-pressed={layoutPreset === "complete"} onClick={() => setLayoutPreset((value) => value === "complete" ? "tactical" : value === "tactical" ? "closed" : "complete")}><BookIcon preset={layoutPreset} /></button>
       </div>
       <nav className="battle-phase-nav" aria-label="Battle phases">
         {phases.map((item) => <button key={item.id} type="button" className={`${phase === item.id ? "is-current" : ""} ${viewedPhase === item.id ? "is-viewed" : ""}`} aria-current={phase === item.id ? "step" : undefined} disabled={!canNavigatePhases} onClick={() => setViewedPhase(item.id)}>
@@ -383,7 +366,7 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
           ? <><span aria-hidden="true" /><button type="button" className="battle-back-current" onClick={returnToActiveView}>Back to active army and actual phase</button><span aria-hidden="true" /></>
           : <><button type="button" disabled={currentIndex === 0} onClick={() => stepPhase(-1)}>‹ Previous</button><span aria-hidden="true" />{phase !== "end" && <button type="button" onClick={() => stepPhase(1)}>Next ›</button>}</>}
       </div>
-      {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} mode={mode} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
+      {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
         <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} mode={mode} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
       {isViewingCurrent && phase === "end" && <div className="battle-hidden-finish-hook" aria-hidden="true" />}
     </div>
