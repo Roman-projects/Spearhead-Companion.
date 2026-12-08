@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { PHASES, type PhaseId, type TurnSide } from "../battleState";
+import { NIGHT_RUNNERS_RANGED_PROFILE } from "../combatProfiles";
 
 type LayoutPreset = "closed" | "tactical" | "complete";
 type ContentBlock = { heading: string; items: string[] };
@@ -219,7 +220,9 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
               const actionLabel = block.heading === "Charge" || block.heading === "Abilities" ? (block.heading === "Charge" ? "Charge" : "Use") : null;
               const movementOptions = ["Normal Move", "Run · Move + 1D6", "Retreat · 1D3 mortal damage"];
               const weaponLabel = cleanItem.split(" · ")[1] || cleanItem;
-              const weaponOptions = phase === "shooting" ? weaponLabel.split(" and ") : [weaponLabel];
+              // A displayed weapon name is one weapon profile, even when its name contains "and".
+              const weaponOptions = [weaponLabel];
+              const weaponProfile = phase === "shooting" && weaponLabel === NIGHT_RUNNERS_RANGED_PROFILE.name ? NIGHT_RUNNERS_RANGED_PROFILE : null;
               const unitName = (isMovement || isWeapon) ? cleanItem.split(" · ")[0] : cleanItem;
               const groupUsed = movementOptions.some((option) => usedActions[`${itemKey}-${option}`]);
               const canUse = !!actionLabel && !unavailable;
@@ -241,7 +244,20 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
                   isWeapon ? <div className="battle-option-list">{weaponOptions.map((option) => {
                     const optionKey = `${itemKey}-${option}`;
                     const optionUsed = !!usedActions[optionKey];
-                    return <div className="battle-option-row" key={option}><span>{option}</span><button type="button" className="battle-use-button" disabled={phase !== currentPhase || optionUsed} aria-pressed={optionUsed} onClick={() => setUsedActions((value) => ({ ...value, [optionKey]: true }))}>{optionUsed ? "Used" : "Use"}</button></div>;
+                    return <div className="battle-weapon-profile" key={option}>
+                      {weaponProfile ? <>
+                        <div className="battle-weapon-stats">
+                          <div><span>Range</span><strong>{weaponProfile.range}</strong></div>
+                          <div><span>Attacks</span><strong>{weaponProfile.attacks}</strong></div>
+                          <div><span>Hit</span><strong>{weaponProfile.hit}</strong></div>
+                          <div><span>Wound</span><strong>{weaponProfile.wound}</strong></div>
+                          <div><span>Rend</span><strong>{weaponProfile.rend}</strong></div>
+                          <div><span>Damage</span><strong>{weaponProfile.damage}</strong></div>
+                        </div>
+                        <div className="battle-weapon-abilities">{weaponProfile.abilities.map((ability) => <span key={ability}>{ability}</span>)}</div>
+                      </> : <p className="battle-profile-pending">Weapon profile pending official verification.</p>}
+                      <div className="battle-option-row"><span>{option}</span><button type="button" className="battle-use-button" disabled={phase !== currentPhase || optionUsed} aria-pressed={optionUsed} onClick={() => setUsedActions((value) => ({ ...value, [optionKey]: true }))}>{optionUsed ? "Used" : "Use"}</button></div>
+                    </div>;
                   })}</div> : <p>Information will be added here.</p>}
                 </div>}
               </article>;
