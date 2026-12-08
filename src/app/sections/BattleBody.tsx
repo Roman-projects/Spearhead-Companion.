@@ -139,7 +139,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
       sectionState[`${phase}-${block.heading}-${blockIndex}`] = layoutPreset === "closed";
       block.items.forEach((item) => {
         const cleanItem = item.replace(" (unavailable)", "");
-        itemState[`${viewedArmy}-${viewedRole}-${phase}-${cleanItem}`] = layoutPreset !== "sections";
+        itemState[`${viewedArmy}-${viewedRole}-${phase}-${cleanItem}`] = layoutPreset !== "tactical";
       });
     });
     setCollapsed(sectionState);
