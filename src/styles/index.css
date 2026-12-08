@@ -120,7 +120,7 @@ button { font:inherit; cursor:pointer; }
 .battle-eyebrow { margin:0 0 5px; color:#c99b53; font-family:Arial,sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .battle-phase-heading h2 { margin:0; color:#f0dfbd; font-size:1.35rem; font-weight:600; }
 .battle-phase-description { margin:4px 0 0; color:#b8ad9b; font-family:Arial,sans-serif; font-size:.82rem; }
-.battle-action-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-top:12px; }
+.battle-action-list { display:flex; flex-direction:column; gap:8px; padding-top:12px; }
 .battle-action-card { min-width:0; min-height:54px; display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid rgba(161,130,83,.48); border-radius:6px; color:#e9dcc3; background:linear-gradient(110deg,rgba(47,34,25,.9),rgba(24,23,21,.94)); font-family:Arial,sans-serif; font-size:.82rem; line-height:1.3; }
 .battle-action-marker { flex:0 0 auto; color:#d6a64d; font-size:.58rem; }
 .battle-action-card.is-unavailable { color:#817b70; border-color:rgba(100,96,87,.34); background:rgba(29,29,27,.7); }
