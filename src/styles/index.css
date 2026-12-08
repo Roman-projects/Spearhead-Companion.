@@ -583,3 +583,15 @@ body { overflow-y:auto; -webkit-overflow-scrolling:touch; }
  .setup-panel { margin-bottom:10px; }
  .setup-pack-grid { grid-template-columns:1fr; }
 }
+
+
+/* Structured weapon profile, with the full weapon name kept as one attack profile. */
+.battle-weapon-profile{padding:4px 0 8px}
+.battle-weapon-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.battle-weapon-stats>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px 5px;border:1px solid rgba(185,143,75,.2);border-radius:4px;background:rgba(0,0,0,.14);text-align:center}
+.battle-weapon-stats span{color:#a99a80;font: .58rem Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.battle-weapon-stats strong{color:#f0dfbd;font:700 .88rem Georgia,serif}
+.battle-weapon-abilities{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.battle-weapon-abilities span{padding:4px 7px;border:1px solid rgba(194,151,79,.35);border-radius:3px;color:#d7bd86;background:rgba(110,77,35,.14);font: .62rem Arial,sans-serif}
+.battle-profile-pending{margin:0 0 9px;color:#b7a78d;font: .68rem/1.4 Arial,sans-serif}
+@media(max-width:520px){.battle-weapon-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.battle-weapon-stats>div{padding:7px 4px}}
