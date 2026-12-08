@@ -220,7 +220,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
 
   return (
     <section className="battle-phase-content" aria-live="polite">
-      {visibleBlocks.length === 0 && <section className="battle-content-block battle-empty-army-list"><p>{viewedArmy === "own" ? "Crixxit" : "Cursed Shacklehorde"} · {viewedRole === "attacker" ? "Attacker" : "Defender"} list is not configured yet.</p></section>}
+      {visibleBlocks.length === 0 && <section className="battle-content-block battle-empty-army-list"><p>No army-specific abilities or weapon profiles are registered for this phase.</p></section>}
       {visibleBlocks.map((block, blockIndex) => {
         const key = `${phase}-${block.heading}-${blockIndex}`;
         const isCollapsed = collapsed[key] ?? false;
@@ -245,14 +245,14 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
               const abilityProfile = structuredAbilities.find((profile) => profile.name === cleanItem);
               const unitName = (isMovement || isWeapon) ? cleanItem.split(" · ")[0] : cleanItem;
               const groupUsed = movementOptions.some((option) => usedActions[`${itemKey}-${option}`]);
-              const canUse = !!actionLabel && !unavailable;
+              const canUse = !!actionLabel && !unavailable && !abilityProfile?.selectableOption;
               return <article className={`battle-action-card battle-action-card-expandable ${unavailable ? "is-unavailable" : ""} ${usedActions[itemKey] || groupUsed ? "is-used" : ""}`} key={itemKey}>
                 <div className="battle-action-main">
                   <span className="battle-action-marker" aria-hidden="true">{unavailable ? "—" : usedActions[itemKey] || groupUsed ? "✓" : "◆"}</span>
                   <button type="button" className="battle-item-toggle" aria-expanded={isExpanded} onClick={() => setExpandedItems((value) => ({ ...value, [itemKey]: !isExpanded }))}>
                     <span className="battle-action-name">{unitName}</span><span className="battle-item-chevron" aria-hidden="true">{isExpanded ? "−" : "+"}</span>
                   </button>
-                  {unavailable && <span className="battle-unavailable-label">Unavailable</span>}
+                  {unavailable && <span className="battle-unavailable-label">Unavailable</span>}{abilityProfile?.selectableOption && <span className="battle-unavailable-label">Selection required</span>}
                   {canUse && <button type="button" className="battle-use-button" disabled={unavailable || !!usedActions[itemKey]} aria-pressed={!!usedActions[itemKey]} onClick={() => setUsedActions((value) => ({ ...value, [itemKey]: true }))}>{usedActions[itemKey] ? "Used" : actionLabel}</button>}
                 </div>
                 {isExpanded && <div className="battle-item-details">
