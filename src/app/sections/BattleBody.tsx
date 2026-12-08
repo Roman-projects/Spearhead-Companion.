@@ -1,6 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { PHASES, type PhaseId, type TurnSide } from "../battleState";
-import { NIGHT_RUNNERS_RANGED_PROFILE } from "../combatProfiles";
+import { PHASE_ABILITIES, WEAPON_PROFILES } from "../phaseCatalog";
 
 type LayoutPreset = "closed" | "tactical" | "complete";
 type ContentBlock = { heading: string; items: string[] };
@@ -91,8 +91,8 @@ function BookIcon({ preset }: { preset: LayoutPreset }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.5 4.5 3 5.5v13c3.5-1 6.5-.7 9 1 2.5-1.7 5.5-2 9-1v-13c-3.5-1-6.5-.7-9 1Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M6 9h3M6 12h3M6 15h3M15 9h3M15 12h3M15 15h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>;
 }
 
-function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layoutPreset, battleRound, roundStarter, leftScore, rightScore, usedActions, setUsedActions, onScore, onFinishTurn, onCompleteRound }: {
-  phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; turnNumber: number; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
+function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumber, layoutPreset, battleRound, roundStarter, leftScore, rightScore, usedActions, setUsedActions, onScore, onFinishTurn, onCompleteRound }: {
+  phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; armyId: string; turnNumber: number; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
 }) {
   const previousSecond: TurnSide = roundStarter === "own" ? "opponent" : "own";
   const data = phaseContent[phase];
@@ -102,7 +102,26 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
     own: { attacker: data.fullOwn, defender: data.fullOpponent },
     opponent: { attacker: [] as ContentBlock[], defender: [] as ContentBlock[] },
   };
-  const blocks = armyLists[viewedArmy][viewedRole];
+  const baseBlocks = armyLists[viewedArmy][viewedRole];
+  const structuredAbilities = PHASE_ABILITIES.filter((ability) => ability.armyId === armyId);
+  const phaseAbilities = structuredAbilities.filter((ability) => {
+    if (phase === "charge") return ability.phase === "charge";
+    if (phase === "combat") return ability.phase === "combat" || (ability.phase === "any" && ability.abilityType === "passive");
+    if (phase === "end") return ability.phase === "end";
+    return false;
+  });
+  const activeAbilityItems = phaseAbilities.filter((ability) => ability.abilityType !== "passive").map((ability) => ability.name);
+  const passiveAbilityItems = phaseAbilities.filter((ability) => ability.abilityType === "passive").map((ability) => ability.name);
+  const weaponType = phase === "shooting" ? "ranged" : phase === "combat" ? "melee" : null;
+  const armyWeaponProfiles = WEAPON_PROFILES.filter((weapon) => {
+    const belongsToArmy = armyId === "skaven-crixxit" ? weapon.id.startsWith("crixxit-") || weapon.id.startsWith("deathmaster-") || weapon.id.startsWith("gutter-runners-") || weapon.id.startsWith("night-runners-") : armyId === "nighthaunt-cursed" ? weapon.id.startsWith("spirit-torment-") || weapon.id.startsWith("chainghasts-") || weapon.id.startsWith("bladegheist-") || weapon.id.startsWith("harridans-") || weapon.id.startsWith("dreadblade-") : false;
+    return belongsToArmy && weapon.type === weaponType;
+  });
+  const structuredBlocks: ContentBlock[] = [];
+  if (activeAbilityItems.length) structuredBlocks.push({ heading: "Abilities", items: activeAbilityItems });
+  if (passiveAbilityItems.length) structuredBlocks.push({ heading: "Passive abilities", items: passiveAbilityItems });
+  if (armyWeaponProfiles.length) structuredBlocks.push({ heading: "Weapons", items: armyWeaponProfiles.map((weapon) => weapon.name) });
+  const blocks = ["charge", "combat", "end", "shooting"].includes(phase) ? structuredBlocks : baseBlocks;
   const visibleBlocks = blocks.filter((block) => block.items.length > 0)
     .filter((block) => block.heading !== "Reinforcement" || battleRound >= 3);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -222,7 +241,8 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
               const weaponLabel = cleanItem.split(" · ")[1] || cleanItem;
               // A displayed weapon name is one weapon profile, even when its name contains "and".
               const weaponOptions = [weaponLabel];
-              const weaponProfile = phase === "shooting" && weaponLabel === NIGHT_RUNNERS_RANGED_PROFILE.name ? NIGHT_RUNNERS_RANGED_PROFILE : null;
+              const weaponProfile = WEAPON_PROFILES.find((profile) => profile.name === weaponLabel && (armyId === "skaven-crixxit" ? profile.id.startsWith("crixxit-") || profile.id.startsWith("deathmaster-") || profile.id.startsWith("gutter-runners-") || profile.id.startsWith("night-runners-") : profile.id.startsWith("spirit-torment-") || profile.id.startsWith("chainghasts-") || profile.id.startsWith("bladegheist-") || profile.id.startsWith("harridans-") || profile.id.startsWith("dreadblade-"))) ?? null;
+              const abilityProfile = structuredAbilities.find((profile) => profile.name === cleanItem);
               const unitName = (isMovement || isWeapon) ? cleanItem.split(" · ")[0] : cleanItem;
               const groupUsed = movementOptions.some((option) => usedActions[`${itemKey}-${option}`]);
               const canUse = !!actionLabel && !unavailable;
@@ -241,6 +261,16 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
                     const optionUsed = !!usedActions[optionKey] || groupUsed;
                     return <div className="battle-option-row" key={option}><span>{option}</span><button type="button" className="battle-use-button" disabled={phase !== currentPhase || groupUsed} aria-pressed={optionUsed} onClick={() => setUsedActions((value) => ({ ...value, [optionKey]: true }))}>{optionUsed ? "Used" : "Use"}</button></div>;
             })}</div></> :
+                  abilityProfile ? <div className="battle-ability-profile">
+                    <div className="battle-ability-meta"><span>{abilityProfile.timing}</span><span>{abilityProfile.frequency}</span></div>
+                    <p><strong>Used by:</strong> {abilityProfile.user}</p>
+                    <p><strong>Target:</strong> {abilityProfile.target}</p>
+                    {abilityProfile.trigger && <p><strong>Requirement:</strong> {abilityProfile.trigger}</p>}
+                    <p><strong>Declare:</strong> {abilityProfile.declaration}</p>
+                    <p><strong>Effect:</strong> {abilityProfile.effect}</p>
+                    <p><strong>Duration:</strong> {abilityProfile.duration}</p>
+                    {abilityProfile.restrictions.length > 0 && <p><strong>Restrictions:</strong> {abilityProfile.restrictions.join(" ")}</p>}
+                  </div> :
                   isWeapon ? <div className="battle-option-list">{weaponOptions.map((option) => {
                     const optionKey = `${itemKey}-${option}`;
                     const optionUsed = !!usedActions[optionKey];
@@ -296,8 +326,8 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
   );
 }
 
-export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, roundStarter, leftScore, rightScore, onTurnChange, onPhaseChange, onTurnEnd, onScoreChange, onCompleteRound }: {
-  battleRound: number; turnNumber: number; underdog: TurnSide; turn: TurnSide; phase: PhaseId; roundStarter: TurnSide; leftScore: number; rightScore: number;
+export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, roundStarter, leftScore, rightScore, leftArmyId, rightArmyId, onTurnChange, onPhaseChange, onTurnEnd, onScoreChange, onCompleteRound }: {
+  battleRound: number; turnNumber: number; underdog: TurnSide; turn: TurnSide; phase: PhaseId; roundStarter: TurnSide; leftScore: number; rightScore: number; leftArmyId: string; rightArmyId: string;
   onTurnChange: (turn: TurnSide) => void; onPhaseChange: (phase: PhaseId) => void;
   onTurnEnd: (turnNumber: number, turn: TurnSide, phase: PhaseId) => void;
   onScoreChange: (turn: TurnSide, score: number) => void;
@@ -312,6 +342,7 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
   useEffect(() => { setViewedArmy(turn); }, [turn]);
   const currentIndex = phases.findIndex((item) => item.id === phase);
   const isViewingCurrent = phase === viewedPhase;
+  const viewedArmyId = viewedArmy === "own" ? leftArmyId : rightArmyId;
   const isViewingActiveArmy = viewedArmy === turn;
   const canNavigatePhases = isViewingActiveArmy;
 
@@ -382,8 +413,8 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
           ? <><span aria-hidden="true" /><button type="button" className="battle-back-current" onClick={returnToActiveView}>Back to active army and actual phase</button><span aria-hidden="true" /></>
           : <><button type="button" disabled={currentIndex === 0} onClick={() => stepPhase(-1)}>‹ Previous</button><span aria-hidden="true" />{phase !== "end" && <button type="button" onClick={() => stepPhase(1)}>Next ›</button>}</>}
       </div>
-      {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
-        <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
+      {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
+        <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
       {isViewingCurrent && phase === "end" && <div className="battle-hidden-finish-hook" aria-hidden="true" />}
     </div>
   );
