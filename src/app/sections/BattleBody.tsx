@@ -136,7 +136,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, turnNumber, layou
     const sectionState: Record<string, boolean> = {};
     const itemState: Record<string, boolean> = {};
     visibleBlocks.forEach((block, blockIndex) => {
-      sectionState[`${phase}-${block.heading}-${blockIndex}`] = layoutPreset === "info";
+      sectionState[`${phase}-${block.heading}-${blockIndex}`] = layoutPreset === "closed";
       block.items.forEach((item) => {
         const cleanItem = item.replace(" (unavailable)", "");
         itemState[`${viewedArmy}-${viewedRole}-${phase}-${cleanItem}`] = layoutPreset !== "sections";
@@ -367,7 +367,7 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
           : <><button type="button" disabled={currentIndex === 0} onClick={() => stepPhase(-1)}>‹ Previous</button><span aria-hidden="true" />{phase !== "end" && <button type="button" onClick={() => stepPhase(1)}>Next ›</button>}</>}
       </div>
       {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
-        <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} mode={mode} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
+        <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
       {isViewingCurrent && phase === "end" && <div className="battle-hidden-finish-hook" aria-hidden="true" />}
     </div>
   );
