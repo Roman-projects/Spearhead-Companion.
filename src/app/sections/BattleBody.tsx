@@ -1,6 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { PHASES, type PhaseId, type TurnSide } from "../battleState";
 import { PHASE_ABILITIES, WEAPON_PROFILES } from "../phaseCatalog";
+import { getArmyRoster } from "../armyData";
 
 type LayoutPreset = "closed" | "tactical" | "complete";
 type ContentBlock = { heading: string; items: string[] };
@@ -33,15 +34,15 @@ function BookIcon({ preset }: { preset: LayoutPreset }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.5 4.5 3 5.5v13c3.5-1 6.5-.7 9 1 2.5-1.7 5.5-2 9-1v-13c-3.5-1-6.5-.7-9 1Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M6 9h3M6 12h3M6 15h3M15 9h3M15 12h3M15 15h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>;
 }
 
-function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumber, layoutPreset, battleRound, roundStarter, leftScore, rightScore, usedActions, setUsedActions, onScore, onFinishTurn, onCompleteRound }: {
-  phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; armyId: string; turnNumber: number; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
+function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumber, layoutPreset, battleRound, roundStarter, leftScore, rightScore, usedActions, setUsedActions, onScore, onFinishTurn, onCompleteRound, leftArmyName, rightArmyName }: {
+  phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; armyId: string; leftArmyName: string; rightArmyName: string; turnNumber: number; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
 }) {
   const previousSecond: TurnSide = roundStarter === "own" ? "opponent" : "own";
   const viewingActiveArmy = viewedArmy === turn;
   const viewedRole = viewingActiveArmy ? "attacker" : "defender";
   const structuredAbilities = PHASE_ABILITIES.filter((ability) => ability.armyId === armyId);
   const phaseAbilities = structuredAbilities.filter((ability) => ability.phase === phase || (ability.phase === "any" && ability.abilityType === "passive" && (phase === "charge" || phase === "combat")));
-  const activeAbilityItems = phaseAbilities.filter((ability) => ability.abilityType !== "passive").map((ability) => ability.name);
+  const activeAbilityItems = phaseAbilities.filter((ability) => ability.abilityType !== "passive").map((ability) => ability.unit + " · " + ability.name);
   const passiveAbilityItems = phaseAbilities.filter((ability) => ability.abilityType === "passive").map((ability) => ability.name);
   const weaponType = phase === "shooting" ? "ranged" : phase === "combat" ? "melee" : null;
   const armyWeaponProfiles = WEAPON_PROFILES.filter((weapon) => weapon.armyId === armyId && weapon.type === weaponType);
@@ -55,7 +56,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
   if (activeAbilityItems.length) blocks.push({ heading: "Abilities", items: activeAbilityItems });
   if (passiveAbilityItems.length) blocks.push({ heading: "Passive abilities", items: passiveAbilityItems });
   if (armyWeaponProfiles.length) blocks.push({ heading: "Weapons", items: armyWeaponProfiles.map((weapon) => weapon.unit + " · " + weapon.name) });
-  if (layoutPreset === "complete" || layoutPreset === "tactical") blocks.push(...(commonPhaseRules[phase] ?? []));
+  blocks.push(...(commonPhaseRules[phase] ?? []));
   const visibleBlocks = blocks.filter((block) => block.items.length > 0)
     .filter((block) => block.heading !== "Reinforcement" || battleRound >= 3);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -128,8 +129,8 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
       <div className="battle-transition-progress">{steps.map((item, index) => <span key={item.title} className={index <= transitionStep ? "is-complete" : ""} />)}</div>
       {transitionStep === 0 && <label className="battle-confirm-check"><input type="checkbox" checked={priorityRollConfirmed} onChange={(event) => setPriorityRollConfirmed(event.target.checked)} /> Priority roll completed</label>}
       {transitionStep === 1 && <div className="battle-choice-row battle-army-side-choice">
-        <button type="button" className={nextStarter === "own" ? "is-selected" : ""} onClick={() => setNextStarter("own")}><span className="battle-side-label">Crixxit</span></button>
-        <button type="button" className={nextStarter === "opponent" ? "is-selected" : ""} onClick={() => setNextStarter("opponent")}><span className="battle-side-label">Cursed Shacklehorde</span></button>
+        <button type="button" className={nextStarter === "own" ? "is-selected" : ""} onClick={() => setNextStarter("own")}><span className="battle-side-label">{leftArmyName}</span></button>
+        <button type="button" className={nextStarter === "opponent" ? "is-selected" : ""} onClick={() => setNextStarter("opponent")}><span className="battle-side-label">{rightArmyName}</span></button>
       </div>}
       {transitionStep === underdogStep && <div className="battle-choice-row battle-army-side-choice">
         <button type="button" className={underdogChoice === "own" ? "is-selected" : ""} onClick={() => setUnderdogChoice("own")}><span className="battle-side-label">Crixxit</span></button>
@@ -260,8 +261,8 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
   );
 }
 
-export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, roundStarter, leftScore, rightScore, leftArmyId, rightArmyId, onTurnChange, onPhaseChange, onTurnEnd, onScoreChange, onCompleteRound }: {
-  battleRound: number; turnNumber: number; underdog: TurnSide; turn: TurnSide; phase: PhaseId; roundStarter: TurnSide; leftScore: number; rightScore: number; leftArmyId: string; rightArmyId: string;
+export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, roundStarter, leftScore, rightScore, leftArmyId, rightArmyId, leftArmyName, rightArmyName, onTurnChange, onPhaseChange, onTurnEnd, onScoreChange, onCompleteRound }: {
+  battleRound: number; turnNumber: number; underdog: TurnSide; turn: TurnSide; phase: PhaseId; roundStarter: TurnSide; leftScore: number; rightScore: number; leftArmyId: string; rightArmyId: string; leftArmyName: string; rightArmyName: string;
   onTurnChange: (turn: TurnSide) => void; onPhaseChange: (phase: PhaseId) => void;
   onTurnEnd: (turnNumber: number, turn: TurnSide, phase: PhaseId) => void;
   onScoreChange: (turn: TurnSide, score: number) => void;
@@ -327,11 +328,11 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
       <div className="battle-controls">
         <div className="battle-turn-picker">
           <button type="button" className="battle-turn-list-button" aria-expanded={turnMenuOpen} aria-haspopup="listbox" aria-label="Choose army to view" onClick={() => setTurnMenuOpen((open) => !open)}>
-            <span>Viewing: {viewedArmy === "own" ? "Crixxit" : "Cursed Shacklehorde"} · {viewedArmy === turn ? "Attacker" : "Defender"}</span><span className="battle-chevron" aria-hidden="true">⌄</span>
+            <span>Viewing: {viewedArmy === "own" ? leftArmyName : rightArmyName} · {viewedArmy === turn ? "Attacker" : "Defender"}</span><span className="battle-chevron" aria-hidden="true">⌄</span>
           </button>
           {turnMenuOpen && <div className="battle-turn-menu" role="listbox" aria-label="Choose army to view">
-            <button type="button" role="option" aria-selected={viewedArmy === "own"} onClick={() => { setViewedArmy("own"); setTurnMenuOpen(false); }}>{turn === "own" ? "Crixxit · Attacker" : "Crixxit · Defender"}</button>
-            <button type="button" role="option" aria-selected={viewedArmy === "opponent"} onClick={() => { setViewedArmy("opponent"); setTurnMenuOpen(false); }}>{turn === "opponent" ? "Cursed Shacklehorde · Attacker" : "Cursed Shacklehorde · Defender"}</button>
+            <button type="button" role="option" aria-selected={viewedArmy === "own"} onClick={() => { setViewedArmy("own"); setTurnMenuOpen(false); }}>{turn === "own" ? leftArmyName + " · Attacker" : leftArmyName + " · Defender"}</button>
+            <button type="button" role="option" aria-selected={viewedArmy === "opponent"} onClick={() => { setViewedArmy("opponent"); setTurnMenuOpen(false); }}>{turn === "opponent" ? rightArmyName + " · Attacker" : rightArmyName + " · Defender"}</button>
           </div>}
         </div>
         <button type="button" className="battle-view-toggle battle-book-toggle" aria-label={`Modo de visualización: ${layoutPreset === "complete" ? "todo desplegado" : layoutPreset === "tactical" ? "secciones abiertas, información contraída" : "secciones contraídas, información abierta"}. Cambiar modo`} title={layoutPreset === "complete" ? "Todo desplegado" : layoutPreset === "tactical" ? "Secciones abiertas, información contraída" : "Secciones contraídas, información abierta"} aria-pressed={layoutPreset === "complete"} onClick={() => setLayoutPreset((value) => value === "complete" ? "tactical" : value === "tactical" ? "closed" : "complete")}><BookIcon preset={layoutPreset} /></button>
@@ -341,13 +342,13 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
           <span>{item.label}</span>{phase === item.id && <span className="battle-current-indicator" title="Current phase" />}
         </button>)}
       </nav>
-      <div className="battle-turn-meta">Turn {turnNumber} · Round {battleRound} · Underdog: {underdog === "own" ? "Crixxit" : "Cursed Shacklehorde"}</div>
+      <div className="battle-turn-meta">Turn {turnNumber} · Round {battleRound} · Underdog: {underdog === "own" ? leftArmyName : rightArmyName}</div>
       <div className={`battle-phase-pager ${isViewingCurrent && isViewingActiveArmy ? "" : "is-inspecting"}`}>
         {!isViewingActiveArmy || !isViewingCurrent
           ? <><span aria-hidden="true" /><button type="button" className="battle-back-current" onClick={returnToActiveView}>Back to active army and actual phase</button><span aria-hidden="true" /></>
           : <><button type="button" disabled={currentIndex === 0} onClick={() => stepPhase(-1)}>‹ Previous</button><span aria-hidden="true" />{phase !== "end" && <button type="button" onClick={() => stepPhase(1)}>Next ›</button>}</>}
       </div>
-      {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
+      {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} leftArmyName={leftArmyName} rightArmyName={rightArmyName} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
         <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
       {isViewingCurrent && phase === "end" && <div className="battle-hidden-finish-hook" aria-hidden="true" />}
     </div>
