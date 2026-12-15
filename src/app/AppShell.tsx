@@ -123,6 +123,8 @@ export function AppShell({ activeSection, onSectionChange, battleState, onBattle
             rightScore={battleState.rightScore}
             leftArmyId={setup.leftArmy.id}
             rightArmyId={setup.rightArmy.id}
+            leftArmyName={setup.leftArmy.name}
+            rightArmyName={setup.rightArmy.name}
             onPhaseChange={(phase) => onBattleStateChange({ ...battleState, phase, events: [...battleState.events, recordEvent("phase_changed", `Fase: ${phase}`, { phase })] })}
             onTurnEnd={(turnNumber, turn, phase) => onBattleStateChange({ ...battleState, turnNumber, turn, phase, events: [...battleState.events, recordEvent("turn_ended", `Turno ${battleState.turnNumber} finalizado`, { turnNumber, side: turn, phase })], ...(phase === "end" && battleState.leftScore !== battleState.rightScore ? { underdog: battleState.leftScore < battleState.rightScore ? "own" : "opponent" } : {}) })}
             onCompleteRound={(nextStarter, result) => onBattleStateChange({
