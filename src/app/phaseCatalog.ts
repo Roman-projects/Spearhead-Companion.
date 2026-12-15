@@ -1,7 +1,7 @@
 import type { AbilityProfile, WeaponProfile } from "./combatProfiles";
 
 export interface PhaseAbility extends AbilityProfile {
-  armyId: "skaven-crixxit" | "nighthaunt-cursed";
+  armyId: string;
   unit: string;
   sourceSection: "battle-trait" | "regiment" | "enhancement" | "warscroll";
   selectionGroup?: string;
@@ -252,17 +252,17 @@ export const PHASE_ABILITIES: PhaseAbility[] = [
 
 export const WEAPON_PROFILES: WeaponProfile[] = [
   // Crixxit's Kill-Pack: melee and ranged profiles, including special weapon abilities.
-  { id: "crixxit-blades-thirteen-cuts", name: "The Blades of Thirteen Cuts", type: "melee", attacks: 13, hit: "2+", wound: "4+", rend: "1", damage: 1, abilities: ["Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
-  { id: "deathmaster-weeping-blade", name: "Weeping Blade", type: "melee", attacks: 5, hit: "3+", wound: "4+", rend: "1", damage: "D3", abilities: ["Anti-HERO (+1 Rend)", "Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
-  { id: "gutter-runners-eshin-specialist-blades", name: "Eshin Specialist Blades", type: "melee", attacks: 3, hit: "3+", wound: "4+", rend: "1", damage: 1, abilities: ["Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
-  { id: "night-runners-slings-poisoned-stars", name: "Slings and Poisoned Stars", type: "ranged", range: '10"', attacks: 2, hit: "4+", wound: "4+", rend: "–", damage: 1, abilities: ["Crit (Auto-wound)", "Shoot in Combat"], sourceUrl: CITY_OF_ASH },
-  { id: "night-runners-poisoned-blades", name: "Poisoned Blades", type: "melee", attacks: 2, hit: "4+", wound: "5+", rend: "–", damage: 1, abilities: ["Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
+  { id: "crixxit-blades-thirteen-cuts", name: "The Blades of Thirteen Cuts", type: "melee", armyId: "skaven-crixxit", unit: "Deathmaster Crixxit", attacks: 13, hit: "2+", wound: "4+", rend: "1", damage: 1, abilities: ["Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
+  { id: "deathmaster-weeping-blade", name: "Weeping Blade", type: "melee", armyId: "skaven-crixxit", unit: "Deathmaster", attacks: 5, hit: "3+", wound: "4+", rend: "1", damage: "D3", abilities: ["Anti-HERO (+1 Rend)", "Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
+  { id: "gutter-runners-eshin-specialist-blades", name: "Eshin Specialist Blades", type: "melee", armyId: "skaven-crixxit", unit: "Gutter Runners", attacks: 3, hit: "3+", wound: "4+", rend: "1", damage: 1, abilities: ["Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
+  { id: "night-runners-slings-poisoned-stars", name: "Slings and Poisoned Stars", type: "ranged", armyId: "skaven-crixxit", unit: "Night Runners", range: '10"', attacks: 2, hit: "4+", wound: "4+", rend: "–", damage: 1, abilities: ["Crit (Auto-wound)", "Shoot in Combat"], sourceUrl: CITY_OF_ASH },
+  { id: "night-runners-poisoned-blades", name: "Poisoned Blades", type: "melee", armyId: "skaven-crixxit", unit: "Night Runners", attacks: 2, hit: "4+", wound: "5+", rend: "–", damage: 1, abilities: ["Crit (Mortal)"], sourceUrl: CITY_OF_ASH },
 
   // Cursed Shacklehorde
-  { id: "spirit-torment-shacklegheist-chains", name: "Shacklegheist Chains", type: "melee", attacks: 5, hit: "4+", wound: "3+", rend: "1", damage: 2, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
-  { id: "chainghasts-ghastflails", name: "Ghastflails", type: "ranged", range: '12"', attacks: 2, hit: "4+", wound: "3+", rend: "2", damage: 1, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
-  { id: "bladegheist-tomb-greatblade", name: "Tomb Greatblade", type: "melee", attacks: 2, hit: "3+", wound: "3+", rend: "1", damage: 1, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
-  { id: "harridans-scythed-limbs", name: "Scythed Limbs", type: "melee", attacks: 3, hit: "4+", wound: "4+", rend: "1", damage: 1, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
-  { id: "dreadblade-dreadblade", name: "Dreadblade", type: "melee", attacks: 4, hit: "4+", wound: "3+", rend: "1", damage: 2, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
-  { id: "dreadblade-steed-hooves-teeth", name: "Ethereal Steed’s Ghostly Hooves and Teeth", type: "melee", attacks: 3, hit: "5+", wound: "3+", rend: "–", damage: 1, abilities: ["Crit (Auto-wound)", "Companion"], sourceUrl: CURSED_SHACKLEHORDE },
+  { id: "spirit-torment-shacklegheist-chains", name: "Shacklegheist Chains", type: "melee", armyId: "nighthaunt-cursed", unit: "Spirit Torment", attacks: 5, hit: "4+", wound: "3+", rend: "1", damage: 2, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
+  { id: "chainghasts-ghastflails", name: "Ghastflails", type: "ranged", armyId: "nighthaunt-cursed", unit: "Chainghasts", range: '12"', attacks: 2, hit: "4+", wound: "3+", rend: "2", damage: 1, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
+  { id: "bladegheist-tomb-greatblade", name: "Tomb Greatblade", type: "melee", armyId: "nighthaunt-cursed", unit: "Bladegheist Revenants", attacks: 2, hit: "3+", wound: "3+", rend: "1", damage: 1, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
+  { id: "harridans-scythed-limbs", name: "Scythed Limbs", type: "melee", armyId: "nighthaunt-cursed", unit: "Dreadscythe Harridans", attacks: 3, hit: "4+", wound: "4+", rend: "1", damage: 1, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
+  { id: "dreadblade-dreadblade", name: "Dreadblade", type: "melee", armyId: "nighthaunt-cursed", unit: "Dreadblade Harrows", attacks: 4, hit: "4+", wound: "3+", rend: "1", damage: 2, abilities: ["Crit (Auto-wound)"], sourceUrl: CURSED_SHACKLEHORDE },
+  { id: "dreadblade-steed-hooves-teeth", name: "Ethereal Steed’s Ghostly Hooves and Teeth", type: "melee", armyId: "nighthaunt-cursed", unit: "Dreadblade Harrows", attacks: 3, hit: "5+", wound: "3+", rend: "–", damage: 1, abilities: ["Crit (Auto-wound)", "Companion"], sourceUrl: CURSED_SHACKLEHORDE },
 ];
