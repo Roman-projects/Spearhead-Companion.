@@ -3,6 +3,8 @@ export type WeaponType = "ranged" | "melee";
 
 export interface WeaponProfile {
   id: string;
+  armyId: string;
+  unit: string;
   name: string;
   type: WeaponType;
   range?: string;
