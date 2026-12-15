@@ -43,7 +43,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
   const structuredAbilities = PHASE_ABILITIES.filter((ability) => ability.armyId === armyId);
   const phaseAbilities = structuredAbilities.filter((ability) => ability.phase === phase || (ability.phase === "any" && ability.abilityType === "passive" && (phase === "charge" || phase === "combat")));
   const activeAbilityItems = phaseAbilities.filter((ability) => ability.abilityType !== "passive").map((ability) => ability.unit + " · " + ability.name);
-  const passiveAbilityItems = phaseAbilities.filter((ability) => ability.abilityType === "passive").map((ability) => ability.name);
+  const passiveAbilityItems = phaseAbilities.filter((ability) => ability.abilityType === "passive").map((ability) => ability.unit + " · " + ability.name);
   const weaponType = phase === "shooting" ? "ranged" : phase === "combat" ? "melee" : null;
   const armyWeaponProfiles = WEAPON_PROFILES.filter((weapon) => weapon.armyId === armyId && weapon.type === weaponType);
   const armyUnits = getArmyRoster(armyId);
@@ -173,6 +173,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
               const isWeapon = block.heading === "Weapons" && (phase === "shooting" || phase === "combat");
               const actionLabel = block.heading === "Charge" || block.heading === "Abilities" ? (block.heading === "Charge" ? "Charge" : "Use") : null;
               const movementOptions = ["Normal Move", "Run · Move + 1D6", "Retreat · 1D3 mortal damage"];
+              const movementCharacteristic = cleanItem.split(" · Move ")[1] ?? "—";
               const weaponLabel = cleanItem.split(" · ")[1] || cleanItem;
               // A displayed weapon name is one weapon profile, even when its name contains "and".
               const weaponOptions = [weaponLabel];
@@ -191,7 +192,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
                   {canUse && <button type="button" className="battle-use-button" disabled={unavailable || !!usedActions[itemKey]} aria-pressed={!!usedActions[itemKey]} onClick={() => setUsedActions((value) => ({ ...value, [itemKey]: true }))}>{usedActions[itemKey] ? "Used" : actionLabel}</button>}
                 </div>
                 {isExpanded && <div className="battle-item-details">
-                  {isMovement ? <><p>Move characteristic: 7”</p><div className="battle-option-list">{movementOptions.map((option) => {
+                  {isMovement ? <><p>Move characteristic: {movementCharacteristic}</p><div className="battle-option-list">{movementOptions.map((option) => {
                     const optionKey = `${itemKey}-${option}`;
                     const optionUsed = !!usedActions[optionKey] || groupUsed;
                     return <div className="battle-option-row" key={option}><span>{option}</span><button type="button" className="battle-use-button" disabled={phase !== currentPhase || groupUsed} aria-pressed={optionUsed} onClick={() => setUsedActions((value) => ({ ...value, [optionKey]: true }))}>{optionUsed ? "Used" : "Use"}</button></div>;
