@@ -603,3 +603,5 @@ body { overflow-y:auto; -webkit-overflow-scrolling:touch; }
 .battle-ability-profile p strong{color:#e6c98c}
 .battle-ability-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
 .battle-ability-meta span{padding:4px 7px;border:1px solid rgba(194,151,79,.34);border-radius:3px;color:#d7bd86;background:rgba(110,77,35,.14);font: .61rem Arial,sans-serif}
+
+.battle-army-data-note{margin:0 0 12px;padding:10px 12px;border-left:2px solid #c99b53;background:rgba(110,77,35,.13);color:#b9a98d;font: .68rem/1.5 Arial,sans-serif}
