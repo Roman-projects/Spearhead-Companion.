@@ -1,40 +1,22 @@
 import { useState } from "react";
 import type { SpearheadOption } from "../setupCatalog";
+import { getArmyRecord } from "../armyData";
+import { PHASE_ABILITIES, WEAPON_PROFILES } from "../phaseCatalog";
 
 type ArmySide = "own" | "opponent";
-
-const armies = {
-  own: {
-    faction: "SKAVEN",
-    name: "Crixxit’s Kill-Pack",
-    format: "Spearhead",
-    units: [
-      { name: "Deathmaster Crixxit", count: "1 modelo", role: "Héroe" },
-      { name: "Deathmaster", count: "1 modelo", role: "Héroe" },
-      { name: "Gutter Runners", count: "2 unidades", role: "Infantería" },
-      { name: "Night Runners", count: "1 unidad", role: "Infantería" },
-    ],
-    weapons: ["Blades of Thirteen Cuts", "Weeping Blade", "Eshin Specialist Blades", "Poisoned Blades", "Slings and Poisoned Stars"],
-  },
-  opponent: {
-    faction: "NIGHTHAUNT",
-    name: "Cursed Shacklehorde",
-    format: "Spearhead",
-    units: [],
-    weapons: [],
-  },
-};
 
 export function ArmyBody({ leftArmy, rightArmy }: { leftArmy: SpearheadOption; rightArmy: SpearheadOption }) {
   const [side, setSide] = useState<ArmySide>("own");
   const selected = side === "own" ? leftArmy : rightArmy;
-  const demo = armies[side];
-  const army = { ...demo, faction: selected.faction.toUpperCase(), name: selected.name, units: selected.id === "skaven-crixxit" && side === "own" ? demo.units : [], weapons: selected.id === "skaven-crixxit" && side === "own" ? demo.weapons : [] };
+  const record = getArmyRecord(selected.id);
+  const units = record?.units ?? [];
+  const weapons = WEAPON_PROFILES.filter((profile) => profile.armyId === selected.id);
+  const abilities = PHASE_ABILITIES.filter((ability) => ability.armyId === selected.id);
 
   return (
     <section className="army-body">
       <header className="army-view-intro">
-        <p className="report-eyebrow">ARMY ROSTER · DEMO DATA</p>
+        <p className="report-eyebrow">ARMY ROSTER · {record?.dataStatus === "verified" ? "VERIFIED DATA" : "PARTIAL DATA"}</p>
         <h2>Army composition</h2>
         <p>Consulta la composición y los perfiles disponibles para cada ejército de la partida.</p>
       </header>
@@ -50,35 +32,42 @@ export function ArmyBody({ leftArmy, rightArmy }: { leftArmy: SpearheadOption; r
 
       <article className="army-roster-card">
         <div className="army-roster-heading">
-          <div><p className="report-eyebrow">{army.faction}</p><h3>{army.name}</h3></div>
-          <span className="army-format-tag">{army.format}</span>
+          <div><p className="report-eyebrow">{selected.faction.toUpperCase()}</p><h3>{selected.name}</h3></div>
+          <span className="army-format-tag">Spearhead</span>
         </div>
-        {army.units.length ? (
+
+        {units.length > 0 ? (
           <>
-            <div className="army-roster-summary"><strong>{army.units.length} perfiles</strong><span>Composición de demostración</span></div>
+            <div className="army-roster-summary"><strong>{units.length} perfiles de unidad</strong><span>Datos asociados a esta formación</span></div>
             <div className="army-unit-list">
-              {army.units.map((unit, index) => (
-                <div className="army-unit-row" key={unit.name}>
+              {units.map((unit, index) => (
+                <div className="army-unit-row" key={unit.id}>
                   <span className="army-unit-index">{String(index + 1).padStart(2, "0")}</span>
                   <div className="army-unit-copy"><strong>{unit.name}</strong><span>{unit.role}</span></div>
-                  <span className="army-unit-count">{unit.count}</span>
+                  <span className="army-unit-count">{unit.countLabel}</span>
                 </div>
               ))}
-            </div>
-            <div className="army-weapon-section">
-              <h4>Weapon profiles</h4>
-              <div className="army-weapon-chips">{army.weapons.map((weapon) => <span key={weapon}>{weapon}</span>)}</div>
             </div>
           </>
         ) : (
           <div className="army-empty-state">
             <span aria-hidden="true">♜</span>
-            <strong>Lista pendiente de importar</strong>
-            <p>En la demo funcional podrás cargar esta lista desde un archivo o mediante un formato compartido compatible.</p>
+            <strong>{record ? "Composición pendiente de completar" : "Ejército aún no importado"}</strong>
+            <p>{record ? "Ya existen algunos datos de reglas para esta formación, pero su roster oficial todavía no está completo." : "Todavía no hay un paquete de datos verificado para esta formación. No mostraremos unidades de otro ejército como sustituto."}</p>
           </div>
         )}
+
+        {weapons.length > 0 && <div className="army-weapon-section">
+          <h4>Weapon profiles</h4>
+          <div className="army-weapon-chips">{weapons.map((weapon) => <span key={weapon.id}>{weapon.unit}: {weapon.name}</span>)}</div>
+        </div>}
+
+        {abilities.length > 0 && <div className="army-weapon-section">
+          <h4>Abilities and enhancements</h4>
+          <div className="army-weapon-chips">{abilities.map((ability) => <span key={ability.id}>{ability.unit}: {ability.name}</span>)}</div>
+        </div>}
       </article>
-      <p className="army-demo-note">La composición detallada se habilitará cuando el perfil oficial de este Spearhead esté incorporado y verificado.</p>
+      <p className="army-demo-note">{record?.dataStatus === "verified" ? "Datos verificados con su fuente oficial." : "Los datos parciales se muestran como tales. La información faltante se completará desde la fuente oficial antes de habilitarla en una partida."}</p>
     </section>
   );
 }
