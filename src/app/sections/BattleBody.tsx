@@ -47,6 +47,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
   const weaponType = phase === "shooting" ? "ranged" : phase === "combat" ? "melee" : null;
   const armyWeaponProfiles = WEAPON_PROFILES.filter((weapon) => weapon.armyId === armyId && weapon.type === weaponType);
   const armyUnits = getArmyRoster(armyId);
+  const hasArmySpecificData = armyUnits.length > 0 || structuredAbilities.length > 0 || WEAPON_PROFILES.some((weapon) => weapon.armyId === armyId);
   const blocks: ContentBlock[] = [];
   if (phase === "movement" && armyUnits.length) {
     const movable = armyUnits.filter((unit) => unit.movement);
@@ -155,6 +156,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
 
   return (
     <section className="battle-phase-content" aria-live="polite">
+      {!hasArmySpecificData && <p className="battle-army-data-note">No verified army data has been imported for this selection yet. Only shared phase rules are shown; another army's information will never be substituted.</p>}
       {visibleBlocks.length === 0 && <section className="battle-content-block battle-empty-army-list"><p>No verified information is registered for this army and phase yet. We will not substitute another army's rules.</p></section>}
       {visibleBlocks.map((block, blockIndex) => {
         const key = `${phase}-${block.heading}-${blockIndex}`;
