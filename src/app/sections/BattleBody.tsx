@@ -15,72 +15,14 @@ type RoundSetupResult = {
 };
 
 const phases = PHASES;
-const phaseContent: Record<PhaseId, { own: ContentBlock[]; opponent: ContentBlock[]; fullOwn: ContentBlock[]; fullOpponent: ContentBlock[] }> = {
-  hero: {
-    own: [{ heading: "Abilities", items: ["Go-Go, Hunt Them Down"] }],
-    opponent: [],
-    fullOwn: [{ heading: "Abilities", items: ["Go-Go, Hunt Them Down"] }, { heading: "Rules", items: ["General Hero Phase rules"] }],
-    fullOpponent: [{ heading: "Rules", items: ["No Crixxit’s Kill-Pack Hero Phase abilities apply during the opponent’s turn."] }],
-  },
-  movement: {
-    own: [
-      { heading: "Reinforcement", items: ["Gutter Runners 1", "Gutter Runners 2", "Night Runners"] },
-      { heading: "Movement", items: ["Deathmaster Crixxit · Move 7”", "Deathmaster · Move 7”", "Gutter Runners 1 · Move 7”", "Gutter Runners 2 · Move 7”", "Night Runners · Move 7”"] },
-    ],
-    opponent: [],
-    fullOwn: [
-      { heading: "Reinforcement", items: ["Gutter Runners 1", "Gutter Runners 2", "Night Runners"] },
-      { heading: "Movement", items: ["Deathmaster Crixxit · Move 7”", "Deathmaster · Move 7”", "Gutter Runners 1 · Move 7”", "Gutter Runners 2 · Move 7”", "Night Runners · Move 7”"] },
-      { heading: "Rules", items: ["Normal Move", "Run", "Retreat", "Call for Reinforcements"] },
-    ],
-    fullOpponent: [{ heading: "Movement", items: ["Deathmaster Crixxit · Move 7” (unavailable)", "Deathmaster · Move 7” (unavailable)", "Gutter Runners 1 · Move 7” (unavailable)", "Gutter Runners 2 · Move 7” (unavailable)", "Night Runners · Move 7” (unavailable)"] }],
-  },
-  shooting: {
-    own: [{ heading: "Weapons", items: ["Night Runners · Slings and Poisoned Stars"] }],
-    opponent: [],
-    fullOwn: [{ heading: "Weapons", items: ["Night Runners · Slings and Poisoned Stars"] }, { heading: "Rules", items: ["Shoot", "Shoot in Combat"] }],
-    fullOpponent: [{ heading: "Weapons", items: ["Night Runners · Slings and Poisoned Stars (unavailable)"] }],
-  },
-  charge: {
-    own: [{ heading: "Abilities", items: ["Gutter Runners 1 · Bomb Rats", "Gutter Runners 2 · Bomb Rats"] }, { heading: "Charge", items: ["Deathmaster Crixxit · 2D6", "Deathmaster · 2D6", "Gutter Runners 1 · 2D6", "Gutter Runners 2 · 2D6", "Night Runners · 2D6"] }],
-    opponent: [],
-    fullOwn: [{ heading: "Abilities", items: ["Gutter Runners 1 · Bomb Rats", "Gutter Runners 2 · Bomb Rats"] }, { heading: "Charge", items: ["Deathmaster Crixxit · 2D6", "Deathmaster · 2D6", "Gutter Runners 1 · 2D6", "Gutter Runners 2 · 2D6", "Night Runners · 2D6"] }, { heading: "Rules", items: ["Charge"] }],
-    fullOpponent: [{ heading: "Charge", items: ["All units · Charge actions unavailable"] }],
-  },
-  combat: {
-    own: [
-      { heading: "Abilities", items: ["Cloaked in Shadow", "Way of the Fiendish Claw", "Smoke Bombs"] },
-      { heading: "Passive abilities", items: ["Shadowy Killers", "Master of Shadows · modifies Cloaked in Shadow"] },
-      { heading: "Weapons", items: ["Deathmaster Crixxit · Blades of Thirteen Cuts", "Deathmaster · Weeping Blade", "Gutter Runners 1 and 2 · Eshin Specialist Blades", "Night Runners · Poisoned Blades"] },
-      { heading: "Rules", items: ["Fight", "Pile-in"] },
-    ],
-    opponent: [
-      { heading: "Abilities", items: ["Cloaked in Shadow", "Way of the Fiendish Claw", "Smoke Bombs"] },
-      { heading: "Passive abilities", items: ["Shadowy Killers", "Master of Shadows · modifies Cloaked in Shadow"] },
-      { heading: "Weapons", items: ["All melee profiles"] },
-      { heading: "Rules", items: ["Fight", "Pile-in"] },
-    ],
-    fullOwn: [
-      { heading: "Abilities", items: ["Cloaked in Shadow", "Way of the Fiendish Claw", "Smoke Bombs"] },
-      { heading: "Passive abilities", items: ["Shadowy Killers", "Master of Shadows · modifies Cloaked in Shadow"] },
-      { heading: "Weapons", items: ["All units and melee weapon profiles"] },
-      { heading: "Rules", items: ["Fight", "Pile-in"] },
-    ],
-    fullOpponent: [
-      { heading: "Abilities", items: ["Cloaked in Shadow", "Way of the Fiendish Claw", "Smoke Bombs"] },
-      { heading: "Passive abilities", items: ["Shadowy Killers", "Master of Shadows · modifies Cloaked in Shadow"] },
-      { heading: "Weapons", items: ["All units and melee weapon profiles"] },
-      { heading: "Rules", items: ["Fight", "Pile-in"] },
-    ],
-  },
-  end: {
-    own: [{ heading: "Abilities", items: ["End of Turn abilities"] }],
-    opponent: [{ heading: "Abilities", items: ["End of Turn abilities"] }],
-    fullOwn: [{ heading: "Abilities", items: ["End of Turn abilities"] }, { heading: "Rules", items: ["Resolve applicable end-of-turn effects"] }],
-    fullOpponent: [{ heading: "Abilities", items: ["End of Turn abilities"] }, { heading: "Rules", items: ["Resolve applicable end-of-turn effects"] }],
-  },
+const commonPhaseRules: Partial<Record<PhaseId, ContentBlock[]>> = {
+  hero: [{ heading: "Rules", items: ["Resolve start-of-Hero-Phase effects and declare eligible Hero Phase abilities."] }],
+  movement: [{ heading: "Rules", items: ["Normal Move", "Run", "Retreat", "Reinforcements, if applicable"] }],
+  shooting: [{ heading: "Rules", items: ["Shoot", "Resolve weapon abilities and modifiers"] }],
+  charge: [{ heading: "Rules", items: ["Charge"] }],
+  combat: [{ heading: "Rules", items: ["Fight", "Pile-in", "Resolve combat attacks"] }],
+  end: [{ heading: "Rules", items: ["Resolve applicable end-of-turn effects and scoring."] }],
 };
-
 function BookIcon({ preset }: { preset: LayoutPreset }) {
   if (preset === "closed") {
     return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.5 4.5 3 5.5v13c3.5-1 6.5-.7 9 1 2.5-1.7 5.5-2 9-1v-13c-3.5-1-6.5-.7-9 1Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 6.5v13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
@@ -95,33 +37,25 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
   phase: PhaseId; currentPhase: PhaseId; turn: TurnSide; viewedArmy: TurnSide; armyId: string; turnNumber: number; layoutPreset: LayoutPreset; battleRound: number; roundStarter: TurnSide; leftScore: number; rightScore: number; usedActions: Record<string, boolean>; setUsedActions: Dispatch<SetStateAction<Record<string, boolean>>>; onScore: (total: number) => void; onFinishTurn: () => void; onCompleteRound: (nextTurn: TurnSide, result: RoundSetupResult) => void;
 }) {
   const previousSecond: TurnSide = roundStarter === "own" ? "opponent" : "own";
-  const data = phaseContent[phase];
   const viewingActiveArmy = viewedArmy === turn;
   const viewedRole = viewingActiveArmy ? "attacker" : "defender";
-  const armyLists = {
-    own: { attacker: data.fullOwn, defender: data.fullOpponent },
-    opponent: { attacker: [] as ContentBlock[], defender: [] as ContentBlock[] },
-  };
-  const baseBlocks = armyLists[viewedArmy][viewedRole];
   const structuredAbilities = PHASE_ABILITIES.filter((ability) => ability.armyId === armyId);
-  const phaseAbilities = structuredAbilities.filter((ability) => {
-    if (phase === "charge") return ability.phase === "charge";
-    if (phase === "combat") return ability.phase === "combat" || (ability.phase === "any" && ability.abilityType === "passive");
-    if (phase === "end") return ability.phase === "end";
-    return false;
-  });
+  const phaseAbilities = structuredAbilities.filter((ability) => ability.phase === phase || (ability.phase === "any" && ability.abilityType === "passive" && (phase === "charge" || phase === "combat")));
   const activeAbilityItems = phaseAbilities.filter((ability) => ability.abilityType !== "passive").map((ability) => ability.name);
   const passiveAbilityItems = phaseAbilities.filter((ability) => ability.abilityType === "passive").map((ability) => ability.name);
   const weaponType = phase === "shooting" ? "ranged" : phase === "combat" ? "melee" : null;
-  const armyWeaponProfiles = WEAPON_PROFILES.filter((weapon) => {
-    const belongsToArmy = armyId === "skaven-crixxit" ? weapon.id.startsWith("crixxit-") || weapon.id.startsWith("deathmaster-") || weapon.id.startsWith("gutter-runners-") || weapon.id.startsWith("night-runners-") : armyId === "nighthaunt-cursed" ? weapon.id.startsWith("spirit-torment-") || weapon.id.startsWith("chainghasts-") || weapon.id.startsWith("bladegheist-") || weapon.id.startsWith("harridans-") || weapon.id.startsWith("dreadblade-") : false;
-    return belongsToArmy && weapon.type === weaponType;
-  });
-  const structuredBlocks: ContentBlock[] = [];
-  if (activeAbilityItems.length) structuredBlocks.push({ heading: "Abilities", items: activeAbilityItems });
-  if (passiveAbilityItems.length) structuredBlocks.push({ heading: "Passive abilities", items: passiveAbilityItems });
-  if (armyWeaponProfiles.length) structuredBlocks.push({ heading: "Weapons", items: armyWeaponProfiles.map((weapon) => weapon.name) });
-  const blocks = ["charge", "combat", "end", "shooting"].includes(phase) ? structuredBlocks : baseBlocks;
+  const armyWeaponProfiles = WEAPON_PROFILES.filter((weapon) => weapon.armyId === armyId && weapon.type === weaponType);
+  const armyUnits = getArmyRoster(armyId);
+  const blocks: ContentBlock[] = [];
+  if (phase === "movement" && armyUnits.length) {
+    const movable = armyUnits.filter((unit) => unit.movement);
+    if (movable.length) blocks.push({ heading: "Movement", items: movable.map((unit) => unit.name + " · Move " + unit.movement) });
+  }
+  if (phase === "charge" && armyUnits.length) blocks.push({ heading: "Charge", items: armyUnits.map((unit) => unit.name + " · 2D6") });
+  if (activeAbilityItems.length) blocks.push({ heading: "Abilities", items: activeAbilityItems });
+  if (passiveAbilityItems.length) blocks.push({ heading: "Passive abilities", items: passiveAbilityItems });
+  if (armyWeaponProfiles.length) blocks.push({ heading: "Weapons", items: armyWeaponProfiles.map((weapon) => weapon.unit + " · " + weapon.name) });
+  if (layoutPreset === "complete" || layoutPreset === "tactical") blocks.push(...(commonPhaseRules[phase] ?? []));
   const visibleBlocks = blocks.filter((block) => block.items.length > 0)
     .filter((block) => block.heading !== "Reinforcement" || battleRound >= 3);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -220,7 +154,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
 
   return (
     <section className="battle-phase-content" aria-live="polite">
-      {visibleBlocks.length === 0 && <section className="battle-content-block battle-empty-army-list"><p>No army-specific abilities or weapon profiles are registered for this phase.</p></section>}
+      {visibleBlocks.length === 0 && <section className="battle-content-block battle-empty-army-list"><p>No verified information is registered for this army and phase yet. We will not substitute another army's rules.</p></section>}
       {visibleBlocks.map((block, blockIndex) => {
         const key = `${phase}-${block.heading}-${blockIndex}`;
         const isCollapsed = collapsed[key] ?? false;
@@ -230,7 +164,7 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
           </button>
           {!isCollapsed && <div className="battle-action-list">
             {block.items.map((item) => {
-              const unavailable = item.includes("(unavailable)") || phase !== currentPhase;
+              const unavailable = item.includes("(unavailable)") || phase !== currentPhase || viewedArmy !== turn;
               const cleanItem = item.replace(" (unavailable)", "");
               const itemKey = `${viewedArmy}-${viewedRole}-${phase}-${cleanItem}`;
               const isExpanded = !!expandedItems[itemKey];
@@ -241,9 +175,9 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
               const weaponLabel = cleanItem.split(" · ")[1] || cleanItem;
               // A displayed weapon name is one weapon profile, even when its name contains "and".
               const weaponOptions = [weaponLabel];
-              const weaponProfile = WEAPON_PROFILES.find((profile) => profile.name === weaponLabel && (armyId === "skaven-crixxit" ? profile.id.startsWith("crixxit-") || profile.id.startsWith("deathmaster-") || profile.id.startsWith("gutter-runners-") || profile.id.startsWith("night-runners-") : profile.id.startsWith("spirit-torment-") || profile.id.startsWith("chainghasts-") || profile.id.startsWith("bladegheist-") || profile.id.startsWith("harridans-") || profile.id.startsWith("dreadblade-"))) ?? null;
-              const abilityProfile = structuredAbilities.find((profile) => profile.name === cleanItem);
-              const unitName = (isMovement || isWeapon) ? cleanItem.split(" · ")[0] : cleanItem;
+              const weaponProfile = WEAPON_PROFILES.find((profile) => profile.armyId === armyId && profile.name === weaponLabel) ?? null;
+              const abilityProfile = structuredAbilities.find((profile) => profile.name === cleanItem || cleanItem.endsWith(" · " + profile.name));
+              const unitName = (isMovement || isWeapon || block.heading === "Charge") ? cleanItem.split(" · ")[0] : cleanItem;
               const groupUsed = movementOptions.some((option) => usedActions[`${itemKey}-${option}`]);
               const canUse = !!actionLabel && !unavailable && !abilityProfile?.selectableOption;
               return <article className={`battle-action-card battle-action-card-expandable ${unavailable ? "is-unavailable" : ""} ${usedActions[itemKey] || groupUsed ? "is-used" : ""}`} key={itemKey}>
