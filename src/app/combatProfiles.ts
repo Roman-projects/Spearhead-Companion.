@@ -35,17 +35,3 @@ export interface AbilityProfile {
   sourceUrl: string;
 }
 
-// Verified from the official Spearhead: City of Ash Crixxit's Kill-Pack warscroll.
-export const NIGHT_RUNNERS_RANGED_PROFILE: WeaponProfile = {
-  id: "night-runners-slings-poisoned-stars",
-  name: "Slings and Poisoned Stars",
-  type: "ranged",
-  range: '10"',
-  attacks: 2,
-  hit: "4+",
-  wound: "4+",
-  rend: "-",
-  damage: 1,
-  abilities: ["Crit (Auto-wound)", "Shoot in Combat"],
-  sourceUrl: "https://assets.warhammer-community.com/eng_15-04_aos_spearhead_city_of_ash_gaming_pack-0mp6ikgdep-heefiiargp.pdf",
-};
