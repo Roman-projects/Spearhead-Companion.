@@ -133,8 +133,8 @@ function PhaseContent({ phase, currentPhase, turn, viewedArmy, armyId, turnNumbe
         <button type="button" className={nextStarter === "opponent" ? "is-selected" : ""} onClick={() => setNextStarter("opponent")}><span className="battle-side-label">{rightArmyName}</span></button>
       </div>}
       {transitionStep === underdogStep && <div className="battle-choice-row battle-army-side-choice">
-        <button type="button" className={underdogChoice === "own" ? "is-selected" : ""} onClick={() => setUnderdogChoice("own")}><span className="battle-side-label">Crixxit</span></button>
-        <button type="button" className={underdogChoice === "opponent" ? "is-selected" : ""} onClick={() => setUnderdogChoice("opponent")}><span className="battle-side-label">Cursed Shacklehorde</span></button>
+        <button type="button" className={underdogChoice === "own" ? "is-selected" : ""} onClick={() => setUnderdogChoice("own")}><span className="battle-side-label">{leftArmyName}</span></button>
+        <button type="button" className={underdogChoice === "opponent" ? "is-selected" : ""} onClick={() => setUnderdogChoice("opponent")}><span className="battle-side-label">{rightArmyName}</span></button>
       </div>}
       {transitionStep === twistStep && <label className="battle-confirm-check"><input type="checkbox" checked={twistDrawn} onChange={(event) => setTwistDrawn(event.target.checked)} /> Twist card drawn and registered</label>}
       {/* Initiative and active army will be inserted here, before tactics recovery, when automation is enabled. */}
@@ -349,7 +349,7 @@ export function BattleBody({ battleRound, turnNumber, underdog, turn, phase, rou
           : <><button type="button" disabled={currentIndex === 0} onClick={() => stepPhase(-1)}>‹ Previous</button><span aria-hidden="true" />{phase !== "end" && <button type="button" onClick={() => stepPhase(1)}>Next ›</button>}</>}
       </div>
       {isViewingCurrent && phase === "end" ? <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} leftArmyName={leftArmyName} rightArmyName={rightArmyName} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={(score) => onScoreChange(turn, score)} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} /> :
-        <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
+        <PhaseContent phase={viewedPhase} currentPhase={phase} turn={turn} viewedArmy={viewedArmy} armyId={viewedArmyId} leftArmyName={leftArmyName} rightArmyName={rightArmyName} turnNumber={turnNumber} layoutPreset={layoutPreset} battleRound={battleRound} roundStarter={roundStarter} leftScore={leftScore} rightScore={rightScore} usedActions={usedActions} setUsedActions={setUsedActions} onScore={() => {}} onFinishTurn={finishTurn} onCompleteRound={completeRoundSetup} />}
       {isViewingCurrent && phase === "end" && <div className="battle-hidden-finish-hook" aria-hidden="true" />}
     </div>
   );
